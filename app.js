@@ -1538,6 +1538,21 @@
   // não tem o script de contagem, então não busca nada. O número só aparece se vier certo do GoatCounter;
   // sem internet, com erro ou com resposta estranha, o contador continua escondido (nunca um número inventado).
   // body.dataset.acessos fica "ok", "falhou" ou "desligado" (usado nos testes).
+  //
+  // Cache: o GoatCounter guarda a resposta do total por horas, e só o parâmetro "start" (data AAAA-MM-DD)
+  // muda o endereço guardado. Por isso pedimos o total "desde" uma data que muda a cada hora e é sempre
+  // ANTERIOR à publicação do site (07/12/2026): todas as visitas entram e o número atrasa no máximo ~1 hora.
+  // A data começa em 31/12/1989 e recua 1 dia por hora (não repete datas já usadas em testes, todas de 1990
+  // em diante). Ao chegar em 02/01/1000 (daqui a ~41 anos), volta ao começo. Nunca usamos "end".
+  const CONTADOR_PUBLICADO = Date.UTC(2026, 11, 7);    // 07/12/2026 00:00 (UTC): publicação do site
+  const CONTADOR_PRIMEIRA = Date.UTC(1989, 11, 31);    // data usada na primeira hora
+  const CONTADOR_DIAS = Math.round((CONTADOR_PRIMEIRA - Date.UTC(1000, 0, 2)) / 864e5) + 1;   // datas no ciclo
+  function inicioContador(agora = Date.now()) {
+    // relógio do celular atrasado (antes da publicação) conta como hora 0
+    const horas = Math.max(0, Math.floor((agora - CONTADOR_PUBLICADO) / 36e5)) % CONTADOR_DIAS;
+    return new Date(CONTADOR_PRIMEIRA - horas * 864e5).toISOString().slice(0, 10);
+  }
+
   async function mostrarAcessos() {
     // O script de contagem fica depois deste código na página: espera a página terminar de montar
     if (document.readyState === "loading") {
@@ -1553,7 +1568,8 @@
       if (base.protocol !== "https:" || !base.hostname.endsWith(".goatcounter.com")) return fim("desligado");
       const controle = new AbortController();
       const espera = setTimeout(() => controle.abort(), 10000);   // não espera mais de 10 segundos
-      const resp = await fetch(`${base.origin}/counter/TOTAL.json`, { signal: controle.signal, credentials: "omit" });
+      const resp = await fetch(`${base.origin}/counter/TOTAL.json?start=${inicioContador()}`,
+        { signal: controle.signal, credentials: "omit" });
       clearTimeout(espera);
       if (!resp.ok) return fim("falhou");
       const dados = await resp.json();
