@@ -1534,7 +1534,45 @@
     return JSON.parse(await new Response(fluxo).text());
   }
 
+  // Contador de acessos (GoatCounter). Só funciona no site publicado: o arquivo único (aberto sem internet)
+  // não tem o script de contagem, então não busca nada. O número só aparece se vier certo do GoatCounter;
+  // sem internet, com erro ou com resposta estranha, o contador continua escondido (nunca um número inventado).
+  // body.dataset.acessos fica "ok", "falhou" ou "desligado" (usado nos testes).
+  async function mostrarAcessos() {
+    // O script de contagem fica depois deste código na página: espera a página terminar de montar
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", mostrarAcessos, { once: true });
+      return;
+    }
+    const fim = (situacao) => { document.body.dataset.acessos = situacao; };
+    const script = document.querySelector("script[data-goatcounter]");
+    if (!script || !/^https?:$/.test(location.protocol)) return fim("desligado");
+    try {
+      // Endereço do total: o mesmo site do GoatCounter que está no script ("…goatcounter.com/count")
+      const base = new URL(script.dataset.goatcounter);
+      if (base.protocol !== "https:" || !base.hostname.endsWith(".goatcounter.com")) return fim("desligado");
+      const controle = new AbortController();
+      const espera = setTimeout(() => controle.abort(), 10000);   // não espera mais de 10 segundos
+      const resp = await fetch(`${base.origin}/counter/TOTAL.json`, { signal: controle.signal, credentials: "omit" });
+      clearTimeout(espera);
+      if (!resp.ok) return fim("falhou");
+      const dados = await resp.json();
+      // "count" vem como texto com separador de milhar (ex.: "1,234"); aceita só dígitos e separadores
+      const bruto = String(dados && dados.count != null ? dados.count : "").trim();
+      if (!/^\d[\d.,\s  ]*$/.test(bruto)) return fim("falhou");
+      const digitos = bruto.replace(/\D/g, "");
+      if (digitos.length > 12) return fim("falhou");
+      const n = Number(digitos);
+      $("n-acessos").replaceChildren(el("strong", { texto: n.toLocaleString("pt-BR") }), ` ${n === 1 ? "acesso" : "acessos"} ao site`);
+      $("contador-acessos").hidden = false;
+      fim("ok");
+    } catch (e) {
+      fim("falhou");   // sem internet ou GoatCounter fora do ar: fica escondido
+    }
+  }
+
   async function iniciar() {
+    mostrarAcessos();   // em paralelo; não atrasa nem atrapalha o resto do painel
     try {
       R = await carregar("dados-resumo");
     } catch (e) {

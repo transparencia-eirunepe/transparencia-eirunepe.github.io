@@ -32,7 +32,12 @@
       <p class="etiqueta">Transparência Eirunepé · prévia</p>
       <h1>Gastos da Prefeitura de Eirunepé</h1>
       <p class="sub">Folha de pagamento, gastos, licitações e empresas — 2025 e 2026, com os números dos documentos oficiais.</p>
-      <p class="atualizacao" id="info-coleta">Carregando dados…</p>
+      <!-- Data da coleta e, no site publicado, o contador de acessos (GoatCounter). O contador só aparece
+           quando o número chega do GoatCounter; sem internet ou com erro, fica escondido. -->
+      <div class="topo-infos">
+        <p class="atualizacao" id="info-coleta">Carregando dados…</p>
+        <p class="acessos" id="contador-acessos" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="n-acessos"></span></p>
+      </div>
       <!-- Ordem pedida: folha primeiro, depois gastos, depois licitações -->
       <nav class="paginas" aria-label="Partes do painel">
         <a href="#folha" data-pagina="folha" aria-current="page">
@@ -426,6 +431,11 @@
         <summary><span class="sobre-icone">?</span><span class="sobre-titulo"><strong>Como calculamos</strong><small>As regras usadas em cada número e gráfico.</small></span></summary>
         <div class="conteudo"><ul class="lista" id="metodo"></ul></div>
       </details>
+      <!-- Contagem de visitas (pedido do Carlos em 07/12/2026) -->
+      <div class="painel-sobre sobre-aviso" id="sec-visitas">
+        <span class="sobre-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <span class="sobre-titulo"><strong>Contagem de visitas</strong><small>O site conta as visitas com o GoatCounter, sem cookies e sem guardar dados pessoais de quem visita.</small></span>
+      </div>
     </section>
   </main>
 
@@ -450,5 +460,8 @@
 
   <script src="graficos.js"></script>
   <script src="app.js"></script>
+  <!-- Contador de visitas (GoatCounter, sem cookies). Versão fixa do script com conferência de integridade:
+       se o arquivo mudar no servidor deles, o navegador não o executa. Este bloco sai do arquivo único (sem internet). -->
+  <script data-goatcounter="https://transparencia-eirunepe.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 </html>

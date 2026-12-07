@@ -67,6 +67,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 .atualizacao { margin: 12px 0 0; display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; color: #e0e7ff; background: rgba(255, 255, 255, .1); padding: 5px 12px; border-radius: 999px; }
 .atualizacao::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .25); flex: 0 0 auto; animation: pulsar 2.4s ease-in-out infinite; }
 @keyframes pulsar { 50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, .08); } }
+/* Linha com a data da coleta e o contador de acessos (lado a lado; no celular, um embaixo do outro) */
+.topo-infos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.topo-infos > p { margin: 0; }
+/* Contador de acessos (GoatCounter): pílula discreta, no mesmo estilo da data da coleta */
+.acessos { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; color: #e0e7ff; background: rgba(255, 255, 255, .1); padding: 5px 12px; border-radius: 999px; animation: entrar .4s ease backwards; }
+.acessos .icone { width: 15px; height: 15px; color: #93c5fd; vertical-align: 0; }
+.acessos strong { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* As 4 partes (computador): botões claros dentro do topo azul */
 .paginas { display: flex; gap: 4px; margin-top: 18px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px; padding: 4px; width: fit-content; max-width: 100%; }
@@ -378,6 +385,9 @@ td .doc { font-size: .76rem; }
 .sobre-titulo { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
 .sobre-titulo small { color: var(--suave); font-size: .8rem; margin-top: 2px; }
 .painel-sobre .conteudo { padding: 0 16px 16px; }
+/* Quadro fixo (sem abrir/fechar), como a frase da contagem de visitas */
+.sobre-aviso { display: flex; gap: 12px; align-items: center; padding: 14px 16px; }
+.sobre-icone .icone { width: 19px; height: 19px; vertical-align: 0; }
 .lista { padding-left: 20px; margin: 0; }
 .lista li { margin-bottom: 7px; }
 .selo { display: inline-block; font-size: .75rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
@@ -455,6 +465,8 @@ details.caixa table { font-size: .82rem; }
   .topo h1 { font-size: 1.55rem; margin-top: 6px; }
   .topo .sub { font-size: .9rem; line-height: 1.4; }
   .atualizacao { font-size: .75rem; padding: 4px 10px; margin-top: 10px; line-height: 1.35; }
+  .topo-infos { margin-top: 10px; gap: 6px; }
+  .acessos { font-size: .75rem; padding: 4px 10px; }
   main.largura { padding-left: 0; padding-right: 0; padding-top: 16px; }
   .pagina-cabeca { padding: 0 14px; gap: 12px; }
   .pagina-cabeca > div { flex-basis: 100%; }
