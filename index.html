@@ -11,7 +11,7 @@
   <title>Transparência Eirunepé — Gastos da Prefeitura de Eirunepé (painel independente)</title>
   <meta name="application-name" content="Transparência Eirunepé">
   <meta name="apple-mobile-web-app-title" content="Transparência Eirunepé">
-  <meta name="description" content="Painel independente com folha de pagamento, gastos, licitações e empresas da Prefeitura de Eirunepé (AM), a partir dos documentos oficiais.">
+  <meta name="description" content="Veja em palavras simples quanto a Prefeitura de Eirunepé (AM) paga de salários, quanto gasta e de quem compra. Painel independente, com números dos documentos oficiais.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilo.css">
 </head>
@@ -20,7 +20,7 @@
     <div class="largura aviso-conteudo">
       <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18v.01"/></svg>
       <p><strong>Portal independente — não é o site oficial da Prefeitura de Eirunepé.</strong>
-        <span class="some-celular">Os números vêm dos documentos oficiais da Prefeitura, do Tesouro Nacional e do PNCP.</span></p>
+        <span class="some-celular">Os números vêm de documentos que a própria Prefeitura e o governo federal publicam.</span></p>
       <a id="link-oficial" href="https://eirunepe.am.gov.br/portal-da-transparencia" target="_blank" rel="noopener">Site oficial
         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
     </div>
@@ -31,7 +31,7 @@
     <div class="largura">
       <p class="etiqueta">Transparência Eirunepé · prévia</p>
       <h1>Gastos da Prefeitura de Eirunepé</h1>
-      <p class="sub">Folha de pagamento, gastos, licitações e empresas — 2025 e 2026, com os números dos documentos oficiais.</p>
+      <p class="sub">Veja quem recebe salário, quanto a Prefeitura gasta e de quem ela compra. Anos de 2025 e 2026.</p>
       <!-- Data da coleta e, no site publicado, o contador de acessos (GoatCounter). O contador só aparece
            quando o número chega do GoatCounter; sem internet ou com erro, fica escondido. -->
       <div class="topo-infos">
@@ -39,19 +39,19 @@
         <p class="acessos" id="contador-acessos" hidden><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="n-acessos"></span></p>
       </div>
       <!-- Ordem pedida: folha primeiro, depois gastos, depois licitações -->
-      <nav class="paginas" aria-label="Partes do painel">
+      <nav class="paginas" aria-label="Partes do site">
         <a href="#folha" data-pagina="folha" aria-current="page">
           <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.5a4 4 0 0 1 0 7.5"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg>
-          Folha de pagamento</a>
+          Salários (folha)</a>
         <a href="#gastos" data-pagina="gastos">
           <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M21 20H3"/></svg>
           Gastos</a>
         <a href="#licitacoes" data-pagina="licitacoes">
           <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
-          Licitações e empresas</a>
+          Compras e empresas</a>
         <a href="#sobre" data-pagina="sobre">
           <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg>
-          Sobre os dados</a>
+          Sobre o site</a>
       </nav>
     </div>
   </header>
@@ -59,47 +59,71 @@
   <main class="largura">
     <!-- =================== 1. FOLHA DE PAGAMENTO (abre primeiro) =================== -->
     <section id="folha" class="pagina" aria-labelledby="t-folha">
+      <!-- Quadro "O que há de novo": frases escritas pelo app.js com os dados da última verificação -->
+      <article class="bloco novidades" id="novidades" aria-labelledby="t-novidades" hidden>
+        <h2 id="t-novidades"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>O que há de novo</h2>
+        <p class="explica" id="novidades-data"></p>
+        <ul class="frases" id="novidades-lista"></ul>
+        <details class="glossario">
+          <summary>Ver tudo o que saiu de novo</summary>
+          <div id="novidades-detalhes"></div>
+        </details>
+      </article>
       <div class="pagina-cabeca">
         <div>
-          <h2 id="t-folha" class="titulo-pagina"><span class="titulo-icone azul"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.5a4 4 0 0 1 0 7.5"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg></span>Folha de pagamento</h2>
-          <p class="explica">Quem recebeu e quanto, mês a mês: servidores efetivos, contratados, cargos de confiança, aposentados e pensionistas, como a Prefeitura publicou na "Relação Nominal".</p>
+          <h2 id="t-folha" class="titulo-pagina"><span class="titulo-icone azul"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.5a4 4 0 0 1 0 7.5"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg></span>Salários da Prefeitura</h2>
+          <p class="explica">A <strong>folha de pagamento</strong> é a lista de todos que recebem salário da Prefeitura. Escolha o mês para ver quem recebeu e quanto.</p>
         </div>
         <label class="seletor seletor-destaque">
-          <span>Mês da folha</span>
+          <span>Escolha o mês</span>
           <select id="folha-mes"><option>Carregando…</option></select>
         </label>
       </div>
-      <p class="status" id="folha-status" aria-live="polite">Carregando a folha…</p>
+      <p class="status" id="folha-status" aria-live="polite">Carregando os salários…</p>
       <div class="cartoes" id="folha-cartoes"></div>
       <!-- Aviso quando a lista da Prefeitura não fecha com o total impresso (fica logo abaixo dos cartões) -->
       <div class="aviso-fonte" id="folha-aviso" hidden></div>
+      <details class="bloco ajuda">
+        <summary><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7"/><path d="M12 16.8v.01"/></svg><span>O que isso quer dizer?</span></summary>
+        <dl>
+          <div><dt>Nomes na folha</dt><dd>Quantas linhas tem a lista. Quem tem dois cargos aparece duas vezes.</dd></div>
+          <div><dt>Antes dos descontos (bruto)</dt><dd>O valor cheio do salário, antes de tirar qualquer coisa.</dd></div>
+          <div><dt>Depois dos descontos (líquido)</dt><dd>O que a pessoa recebe de verdade.</dd></div>
+          <div><dt>Descontos</dt><dd>O que é tirado do salário: aposentadoria (INSS), imposto de renda, empréstimos e outros.</dd></div>
+          <div><dt>Concursado (efetivo)</dt><dd>Pessoa que entrou por concurso público.</dd></div>
+          <div><dt>Contrato temporário</dt><dd>Pessoa contratada por um tempo, sem ser concursada.</dd></div>
+          <div><dt>Cargo de confiança</dt><dd>Pessoa escolhida para chefiar ou ajudar a administrar a Prefeitura.</dd></div>
+          <div><dt>13º salário</dt><dd>Pagamento a mais no fim do ano. A Prefeitura publicou o 13º de 2025 numa lista separada.</dd></div>
+        </dl>
+      </details>
+
 
       <article id="folha-registros" class="bloco" aria-labelledby="t-folha-lista">
         <h3 id="t-folha-lista">Quem recebeu e quanto</h3>
-        <p class="explica">A lista do mês escolhido, como a Prefeitura publicou (sem CPF). Dá para buscar pelo nome ou cargo, ordenar e baixar em planilha.</p>
+        <p class="explica">É a lista que a Prefeitura publicou. Digite um nome ou um cargo para procurar. Por respeito às pessoas, não mostramos CPF.</p>
         <div class="abas" role="tablist" aria-label="Como ver a lista">
-          <button type="button" role="tab" data-folha-aba="pessoas" aria-selected="true">Pessoas</button>
+          <button type="button" role="tab" data-folha-aba="pessoas" aria-selected="true">Por pessoa</button>
           <button type="button" role="tab" data-folha-aba="cargos" aria-selected="false">Por cargo</button>
         </div>
         <div class="ferramentas">
           <label class="busca">
             <span class="oculto">Buscar na folha</span>
             <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/><path d="M20 20l-4-4"/></svg>
-            <input type="search" id="folha-busca" placeholder="Buscar nome ou cargo: professor, vigia…" autocomplete="off">
+            <input type="search" id="folha-busca" placeholder="Digite um nome ou cargo" autocomplete="off">
           </label>
           <label class="ordenar">
             <span class="oculto">Ordenar</span>
             <select id="folha-ordenar">
-              <option value="padrao">Ordem publicada</option>
+              <option value="padrao">Ordem da Prefeitura</option>
               <option value="maior">Maior salário</option>
               <option value="menor">Menor salário</option>
               <option value="az">De A a Z</option>
-              <option value="coluna" hidden>Pela coluna escolhida</option>
+              <option value="coluna" hidden>Pela coluna que você tocou</option>
             </select>
           </label>
-          <button type="button" id="folha-baixar" class="botao-secundario" title="Baixar planilha (CSV)">
+          <button type="button" id="folha-baixar" class="botao-secundario" title="Baixar a lista para abrir no Excel">
             <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></svg>
-            <span>Planilha</span>
+            <span>Baixar lista</span>
           </button>
         </div>
         <p class="tabela-info" id="folha-info" aria-live="polite"></p>
@@ -113,41 +137,32 @@
       <article class="bloco em-resumo" aria-labelledby="t-folha-frases">
         <h3 id="t-folha-frases">Em poucas palavras</h3>
         <ul class="frases" id="folha-frases"></ul>
-        <details class="glossario">
-          <summary>O que quer dizer bruto, líquido e vínculo?</summary>
-          <ul class="lista">
-            <li><strong>Bruto</strong> — salário e demais valores do mês, antes dos descontos.</li>
-            <li><strong>Líquido</strong> — o que a pessoa recebe depois dos descontos (previdência, imposto de renda, empréstimos etc.).</li>
-            <li><strong>Descontos</strong> — bruto menos líquido.</li>
-            <li><strong>Vínculo</strong> — cada linha da folha. Quem tem dois cargos aparece duas vezes.</li>
-          </ul>
-        </details>
       </article>
 
-      <h2 class="titulo-secao">Gráficos da folha</h2>
+      <h2 class="titulo-secao">Salários em gráficos</h2>
       <article class="bloco" aria-labelledby="t-folha-mensal">
-        <h3 id="t-folha-mensal">Mês a mês: quanto custou a folha</h3>
-        <p class="explica">Total bruto e líquido impressos em cada folha mensal (o 13º salário é publicado à parte). Toque num mês para ver os valores.</p>
+        <h3 id="t-folha-mensal">Quanto a folha custou em cada mês</h3>
+        <p class="explica">A linha azul é o total antes dos descontos. A linha verde é o total que foi para as pessoas. Toque num mês para ver os valores.</p>
         <div id="g-folha-mensal"></div>
         <p class="fonte" id="f-folha-mensal"></p>
       </article>
       <div class="duas-colunas">
         <article class="bloco" aria-labelledby="t-folha-vinculo">
-          <h3 id="t-folha-vinculo">Por tipo de vínculo</h3>
-          <p class="explica">Salário bruto do mês somado por situação funcional.</p>
+          <h3 id="t-folha-vinculo">Por tipo de contratação</h3>
+          <p class="explica">Quanto do dinheiro dos salários vai para concursados, contratados e cargos de confiança.</p>
           <div id="g-folha-vinculo"></div>
           <p class="fonte" id="f-folha-vinculo"></p>
         </article>
         <article class="bloco" aria-labelledby="t-folha-faixa">
-          <h3 id="t-folha-faixa">Quantos vínculos em cada faixa de salário</h3>
-          <p class="explica">Número de vínculos pelo valor bruto do mês.</p>
+          <h3 id="t-folha-faixa">Quantas pessoas ganham em cada faixa</h3>
+          <p class="explica">Contagem dos nomes da lista pelo valor antes dos descontos. Quem tem dois cargos é contado duas vezes.</p>
           <div id="g-folha-faixa"></div>
           <p class="fonte" id="f-folha-faixa"></p>
         </article>
       </div>
       <article class="bloco" aria-labelledby="t-folha-cargo">
-        <h3 id="t-folha-cargo">Cargos que mais pesam na folha</h3>
-        <p class="explica">Salário bruto do mês somado por cargo, com o número de vínculos.</p>
+        <h3 id="t-folha-cargo">Cargos que somam mais dinheiro</h3>
+        <p class="explica">Soma dos salários de todos que têm o mesmo cargo, antes dos descontos. Entre parênteses, quantos nomes.</p>
         <div id="g-folha-cargo"></div>
         <p class="fonte" id="f-folha-cargo"></p>
       </article>
@@ -158,7 +173,7 @@
       <div class="pagina-cabeca">
         <div>
           <h2 id="t-gastos" class="titulo-pagina"><span class="titulo-icone verde"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M21 20H3"/></svg></span>Gastos da Prefeitura</h2>
-          <p class="explica">Quanto entrou, quanto foi gasto, com o quê e onde, pelos relatórios mensais oficiais.</p>
+          <p class="explica">Veja quanto dinheiro entrou na Prefeitura, quanto saiu e para onde foi.</p>
         </div>
       </div>
 
@@ -168,7 +183,7 @@
           <label class="seletor seletor-ano">
             <span>Ano</span>
             <select id="filtro-ano">
-              <option value="ambos">2025 e 2026 juntos</option>
+              <option value="ambos">2025 e 2026</option>
               <option value="2025">2025</option>
               <option value="2026">2026</option>
             </select>
@@ -183,16 +198,16 @@
               <button type="button" class="botao-fechar" data-fechar aria-label="Fechar filtros">×</button>
             </div>
             <label class="seletor">
-              <span>Período</span>
+              <span>Parte do ano</span>
               <select id="filtro-periodo">
                 <option value="ano">Ano inteiro</option>
-                <optgroup label="Trimestre">
-                  <option value="T1">1º trimestre (jan–mar)</option>
-                  <option value="T2">2º trimestre (abr–jun)</option>
-                  <option value="T3">3º trimestre (jul–set)</option>
-                  <option value="T4">4º trimestre (out–dez)</option>
+                <optgroup label="De 3 em 3 meses">
+                  <option value="T1">1º trimestre (jan a mar)</option>
+                  <option value="T2">2º trimestre (abr a jun)</option>
+                  <option value="T3">3º trimestre (jul a set)</option>
+                  <option value="T4">4º trimestre (out a dez)</option>
                 </optgroup>
-                <optgroup label="Mês">
+                <optgroup label="Um mês só">
                   <option value="M1">Janeiro</option><option value="M2">Fevereiro</option><option value="M3">Março</option>
                   <option value="M4">Abril</option><option value="M5">Maio</option><option value="M6">Junho</option>
                   <option value="M7">Julho</option><option value="M8">Agosto</option><option value="M9">Setembro</option>
@@ -201,15 +216,15 @@
               </select>
             </label>
             <label class="seletor seletor-largo">
-              <span>Órgão</span>
-              <select id="filtro-orgao"><option value="">Todos os órgãos</option></select>
+              <span>Secretaria</span>
+              <select id="filtro-orgao"><option value="">Todas as secretarias</option></select>
             </label>
             <label class="seletor">
-              <span>Gasto nos gráficos</span>
+              <span>O que mostrar nos gráficos</span>
               <select id="filtro-medida">
-                <option value="pago">Pago</option>
-                <option value="liquidado">Liquidado</option>
-                <option value="empenhado">Empenhado</option>
+                <option value="pago">Dinheiro que saiu (pago)</option>
+                <option value="liquidado">Serviço conferido (liquidado)</option>
+                <option value="empenhado">Dinheiro reservado (empenhado)</option>
               </select>
             </label>
             <div class="painel-acoes">
@@ -223,41 +238,42 @@
       </div>
 
       <div id="resumo">
-        <h2 class="titulo-secao">Resumo do período</h2>
+        <h2 class="titulo-secao">Resumo</h2>
         <div class="cartoes" id="cartoes"></div>
+        <details class="bloco ajuda">
+        <summary><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7"/><path d="M12 16.8v.01"/></svg><span>O que isso quer dizer?</span></summary>
+        <dl>
+          <div><dt>1. Reservado (empenhado)</dt><dd>A Prefeitura separa o dinheiro para fazer uma compra ou pagar um serviço. É como dizer: "este dinheiro já tem dono".</dd></div>
+          <div><dt>2. Conferido (liquidado)</dt><dd>A Prefeitura confere se o produto chegou ou se o serviço foi feito.</dd></div>
+          <div><dt>3. Pago</dt><dd>O dinheiro sai da conta da Prefeitura.</dd></div>
+          <div><dt>Entrou</dt><dd>Dinheiro que a Prefeitura recebeu: impostos, repasses do governo federal e do Estado. Já está sem a parte que a lei manda separar para a educação (FUNDEB).</dd></div>
+          <div><dt>Empenho</dt><dd>O papel que registra a reserva do dinheiro. Cada empenho tem um número.</dd></div>
+        </dl>
+      </details>
         <article class="bloco em-resumo">
           <h3>Em poucas palavras</h3>
           <ul class="frases" id="em-resumo"></ul>
-          <details class="glossario">
-            <summary>O que quer dizer empenhado, liquidado e pago?</summary>
-            <ol class="lista">
-              <li><strong>Empenhado</strong> — a Prefeitura reserva o dinheiro para um gasto (faz o pedido).</li>
-              <li><strong>Liquidado</strong> — confere que o serviço foi feito ou o produto foi entregue.</li>
-              <li><strong>Pago</strong> — o dinheiro sai da conta da Prefeitura.</li>
-            </ol>
-            <p><strong>Entrou (recebido)</strong> é o que a Prefeitura recebeu de impostos, repasses do governo federal e do estado, convênios etc., já descontada a parte que a lei manda separar para o FUNDEB.</p>
-          </details>
         </article>
       </div>
 
       <div id="graficos">
-        <h2 class="titulo-secao">Gráficos</h2>
+        <h2 class="titulo-secao">Gastos em gráficos</h2>
         <article class="bloco" aria-labelledby="t-mensal">
-          <h3 id="t-mensal">Mês a mês: quanto entrou e quanto saiu</h3>
-          <p class="explica">Azul é o que a Prefeitura recebeu; laranja, o que reservou para gastar (empenhado); verde, o que de fato pagou. Toque num mês para ver os valores.</p>
+          <h3 id="t-mensal">Quanto entrou e quanto saiu em cada mês</h3>
+          <p class="explica">Azul: dinheiro que entrou. Laranja: dinheiro reservado para gastar. Verde: dinheiro que saiu (pago). Toque num mês para ver os valores.</p>
           <div id="g-mensal"></div>
           <p class="fonte" id="f-mensal"></p>
         </article>
         <div class="duas-colunas">
           <article class="bloco" aria-labelledby="t-tipo">
-            <h3 id="t-tipo">Em que tipo de gasto o dinheiro foi usado</h3>
-            <p class="explica">Salários e encargos (folha), custeio e serviços do dia a dia, obras e equipamentos, dívidas.</p>
+            <h3 id="t-tipo">Com o que o dinheiro foi gasto</h3>
+            <p class="explica">Salários, contas do dia a dia, obras e pagamento de dívidas.</p>
             <div id="g-tipo"></div>
             <p class="fonte" id="f-tipo"></p>
           </article>
           <article class="bloco" aria-labelledby="t-area">
-            <h3 id="t-area">Em que áreas o dinheiro foi usado</h3>
-            <p class="explica">Saúde, educação, assistência social, administração e as demais áreas de governo.</p>
+            <h3 id="t-area">Em que áreas o dinheiro foi gasto</h3>
+            <p class="explica">Saúde, educação, ajuda social, administração e outras.</p>
             <div id="g-area"></div>
             <p class="fonte" id="f-area"></p>
           </article>
@@ -265,48 +281,48 @@
         <div class="duas-colunas">
           <article class="bloco" aria-labelledby="t-receita">
             <h3 id="t-receita">De onde veio o dinheiro</h3>
-            <p class="explica">Repasses do governo federal (como FPM e SUS), do estado (como ICMS), o FUNDEB e os impostos cobrados pela própria Prefeitura.</p>
+            <p class="explica">Uma parte vem do governo federal, outra do Estado, e outra dos impostos pagos na própria cidade.</p>
             <div id="g-origem"></div>
             <div id="g-receita"></div>
             <p class="fonte" id="f-receita"></p>
           </article>
           <article class="bloco" aria-labelledby="t-orgao">
-            <h3 id="t-orgao">Quanto cada órgão gastou</h3>
-            <p class="explica">Despesa de cada secretaria ou fundo municipal no período escolhido.</p>
+            <h3 id="t-orgao">Quanto cada secretaria gastou</h3>
+            <p class="explica">Fundo é uma conta separada só para uma área, como a saúde.</p>
             <div id="g-orgao"></div>
             <p class="fonte" id="f-orgao"></p>
           </article>
         </div>
       </div>
 
-      <h2 class="titulo-secao">Empenhos e registros</h2>
+      <h2 class="titulo-secao">Gasto por gasto</h2>
       <article id="detalhes" class="bloco" aria-labelledby="t-tabela">
-        <h3 id="t-tabela">Cada gasto, um por um</h3>
-        <p class="explica">Os registros por trás dos números, com os mesmos filtros de cima. Dá para buscar, ordenar e baixar em planilha.</p>
+        <h3 id="t-tabela">Veja cada gasto, um por um</h3>
+        <p class="explica">Aqui está a lista completa. Digite uma palavra para procurar, por exemplo: combustível.</p>
         <div class="abas" role="tablist" aria-label="Tipo de registro">
-          <button type="button" role="tab" data-aba="empenhos" aria-selected="true">Empenhos</button>
-          <button type="button" role="tab" data-aba="acoes" aria-selected="false">Por ação</button>
-          <button type="button" role="tab" data-aba="lancamentos" aria-selected="false">Receitas</button>
+          <button type="button" role="tab" data-aba="empenhos" aria-selected="true">Gastos</button>
+          <button type="button" role="tab" data-aba="acoes" aria-selected="false">Por programa</button>
+          <button type="button" role="tab" data-aba="lancamentos" aria-selected="false">Dinheiro que entrou</button>
         </div>
         <div class="ferramentas">
           <label class="busca">
             <span class="oculto">Buscar</span>
             <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/><path d="M20 20l-4-4"/></svg>
-            <input type="search" id="busca" placeholder="Buscar: nº do empenho, combustível, empresa…" autocomplete="off">
+            <input type="search" id="busca" placeholder="Digite: combustível, remédio…" autocomplete="off">
           </label>
           <label class="ordenar">
             <span class="oculto">Ordenar</span>
             <select id="ordenar">
-              <option value="padrao">Ordem padrão</option>
+              <option value="padrao">Ordem normal</option>
               <option value="maior">Maior valor</option>
               <option value="menor">Menor valor</option>
               <option value="az">De A a Z</option>
-              <option value="coluna" hidden>Pela coluna escolhida</option>
+              <option value="coluna" hidden>Pela coluna que você tocou</option>
             </select>
           </label>
-          <button type="button" id="baixar-csv" class="botao-secundario" title="Baixar planilha (CSV)">
+          <button type="button" id="baixar-csv" class="botao-secundario" title="Baixar a lista para abrir no Excel">
             <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></svg>
-            <span>Planilha</span>
+            <span>Baixar lista</span>
           </button>
         </div>
         <p class="tabela-info" id="tabela-info" aria-live="polite"></p>
@@ -322,17 +338,17 @@
     <section id="licitacoes" class="pagina" aria-labelledby="t-lic" hidden>
       <div class="pagina-cabeca">
         <div>
-          <h2 id="t-lic" class="titulo-pagina"><span class="titulo-icone roxo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></span>Licitações e empresas</h2>
-          <p class="explica">Quem ganhou as licitações da Prefeitura, quanto foi contratado e quanto já foi empenhado e pago.</p>
+          <h2 id="t-lic" class="titulo-pagina"><span class="titulo-icone roxo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></span>Compras e empresas</h2>
+          <p class="explica">Veja de quem a Prefeitura compra. <strong>Licitação</strong> é a disputa que ela faz para comprar ou contratar: ganha quem faz a melhor proposta.</p>
         </div>
       </div>
 
       <div class="barra-filtros barra-lic">
         <div class="filtros-linha">
           <label class="busca busca-grande">
-            <span class="oculto">Buscar empresa, pessoa, CNPJ ou número do empenho</span>
+            <span class="oculto">Procurar empresa, pessoa, CNPJ ou número do empenho</span>
             <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/><path d="M20 20l-4-4"/></svg>
-            <input type="search" id="lic-busca" placeholder="Empresa, pessoa, CNPJ ou empenho" autocomplete="off">
+            <input type="search" id="lic-busca" placeholder="Nome da empresa ou pessoa" autocomplete="off">
           </label>
           <button type="button" class="botao-filtros" id="lic-abrir-filtros" aria-expanded="false" aria-controls="lic-filtros">
             <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
@@ -352,16 +368,16 @@
               </select>
             </label>
             <label class="seletor">
-              <span>Modalidade</span>
-              <select id="lic-modalidade"><option value="">Todas</option></select>
+              <span>Tipo de compra</span>
+              <select id="lic-modalidade"><option value="">Todos</option></select>
             </label>
             <label class="seletor">
               <span>Ano</span>
               <select id="lic-ano"><option value="">Todos os anos</option></select>
             </label>
             <label class="seletor seletor-largo">
-              <span>Órgão (pelos empenhos)</span>
-              <select id="lic-orgao"><option value="">Todos os órgãos</option></select>
+              <span>Secretaria que gastou</span>
+              <select id="lic-orgao"><option value="">Todas as secretarias</option></select>
             </label>
             <div class="painel-acoes">
               <button type="button" class="botao-texto" id="lic-limpar">Limpar</button>
@@ -374,24 +390,48 @@
 
       <div class="cartoes" id="lic-totais"></div>
 
+      <details class="bloco ajuda">
+        <summary><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7"/><path d="M12 16.8v.01"/></svg><span>O que isso quer dizer?</span></summary>
+        <dl>
+          <div><dt>Licitação</dt><dd>Disputa que a Prefeitura faz para comprar ou contratar. Ganha a melhor proposta.</dd></div>
+          <div><dt>Pregão</dt><dd>Disputa pelo menor preço, quase sempre pela internet. Serve para produtos e serviços comuns.</dd></div>
+          <div><dt>Concorrência</dt><dd>Disputa usada em obras e contratos maiores.</dd></div>
+          <div><dt>Dispensa</dt><dd>Compra sem disputa, permitida pela lei em alguns casos, como valores pequenos ou emergência.</dd></div>
+          <div><dt>Inexigibilidade</dt><dd>Compra sem disputa porque só um fornecedor pode atender, como um artista ou um especialista.</dd></div>
+          <div><dt>Chamada pública</dt><dd>Convite aberto para vender ou prestar serviço. É muito usada para comprar comida de agricultores.</dd></div>
+          <div><dt>Contrato</dt><dd>O acordo assinado entre a Prefeitura e quem vai vender ou fazer o serviço.</dd></div>
+          <div><dt>CNPJ e CPF</dt><dd>CNPJ é o número de uma empresa. CPF é o número de uma pessoa. O CPF aparece com partes escondidas.</dd></div>
+        </dl>
+      </details>
+
+      <!-- Editais recentes que ainda não têm vencedor (preenchido pelo app.js) -->
+      <article class="bloco" id="editais-novos" aria-labelledby="t-editais" hidden>
+        <h3 id="t-editais">Compras novas da Prefeitura</h3>
+        <p class="explica">São compras e obras que a Prefeitura anunciou há pouco. Edital é o documento com as regras da disputa.</p>
+        <ul class="editais" id="editais-lista"></ul>
+        <p class="fonte" id="editais-fonte"></p>
+      </article>
+
+      <h2 class="titulo-secao">Quem ganhou e quanto recebeu</h2>
+
       <div class="lic-ferramentas">
         <div class="abas" role="tablist" aria-label="Como ver">
-          <button type="button" role="tab" data-lic-aba="empresas" aria-selected="true">Por empresa ou pessoa</button>
-          <button type="button" role="tab" data-lic-aba="licitacoes" aria-selected="false">Por licitação</button>
+          <button type="button" role="tab" data-lic-aba="empresas" aria-selected="true">Por empresa</button>
+          <button type="button" role="tab" data-lic-aba="licitacoes" aria-selected="false">Por compra</button>
         </div>
         <div class="ferramentas">
           <label class="ordenar">
             <span class="oculto">Ordenar</span>
             <select id="lic-ordenar">
-              <option value="ganho">Maior valor ganho</option>
-              <option value="pago">Maior valor pago</option>
+              <option value="ganho">Ganhou mais</option>
+              <option value="pago">Recebeu mais</option>
               <option value="az">De A a Z</option>
               <option value="recente">Mais recentes</option>
             </select>
           </label>
-          <button type="button" id="lic-baixar" class="botao-secundario" title="Baixar planilha (CSV)">
+          <button type="button" id="lic-baixar" class="botao-secundario" title="Baixar a lista para abrir no Excel">
             <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></svg>
-            <span>Planilha</span>
+            <span>Baixar lista</span>
           </button>
         </div>
       </div>
@@ -407,53 +447,53 @@
     <!-- =================== 4. SOBRE OS DADOS =================== -->
     <section id="sobre" class="pagina" aria-labelledby="t-sobre" hidden>
       <div class="pagina-cabeca"><div>
-        <h2 id="t-sobre" class="titulo-pagina"><span class="titulo-icone cinza"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg></span>Sobre os dados</h2>
-        <p class="explica">De onde vem cada número, o que falta e como conferimos.</p></div></div>
+        <h2 id="t-sobre" class="titulo-pagina"><span class="titulo-icone cinza"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg></span>Sobre o site</h2>
+        <p class="explica">De onde vêm os números, o que ainda falta e como conferimos.</p></div></div>
       <details class="painel-sobre" id="sec-lacunas">
-        <summary><span class="sobre-icone alerta">!</span><span class="sobre-titulo"><strong>O que não está disponível</strong><small id="n-lacunas">Quando a informação não existe nos documentos oficiais, mostramos "não disponível" — nunca estimamos.</small></span></summary>
+        <summary><span class="sobre-icone alerta">!</span><span class="sobre-titulo"><strong>O que ainda falta</strong><small id="n-lacunas">Quando a Prefeitura não publica, escrevemos "não disponível". Nunca inventamos número.</small></span></summary>
         <div class="conteudo"><ul id="lacunas" class="lista"></ul></div>
       </details>
       <details class="painel-sobre" id="sec-conferencia">
-        <summary><span class="sobre-icone ok">✓</span><span class="sobre-titulo"><strong>Conferência dos números</strong><small id="n-conferencia">Cada arquivo só entra se a soma das linhas bater com o total escrito nele.</small></span></summary>
+        <summary><span class="sobre-icone ok">✓</span><span class="sobre-titulo"><strong>Como conferimos as contas</strong><small id="n-conferencia">Somamos tudo e comparamos com o total escrito no documento.</small></span></summary>
         <div class="conteudo">
-          <p class="explica">Antes de entrar no painel, cada arquivo só é aceito se a soma das linhas for igual ao total escrito no próprio arquivo. Também comparamos documentos diferentes entre si. Nenhum número foi corrigido: as diferenças aparecem abaixo.</p>
+          <p class="explica">Somamos linha por linha e comparamos com o total que está escrito em cada documento. Também comparamos um documento com outro. Quando há diferença, mostramos aqui. Não mudamos nenhum número.</p>
           <div id="conferencias"></div>
         </div>
       </details>
       <details class="painel-sobre" id="sec-fontes">
-        <summary><span class="sobre-icone">≡</span><span class="sobre-titulo"><strong>Fontes e documentos</strong><small id="n-fontes">De onde vem cada número, com a data da coleta.</small></span></summary>
+        <summary><span class="sobre-icone">≡</span><span class="sobre-titulo"><strong>De onde vieram os números</strong><small id="n-fontes">Os documentos usados e o dia em que copiamos cada um.</small></span></summary>
         <div class="conteudo">
-          <p class="explica">Cada número do painel vem de um destes documentos. Guardamos uma cópia de cada arquivo com um código de integridade (SHA-256), que prova que o arquivo não foi alterado.</p>
+          <p class="explica">Todo número deste site vem de um destes documentos. Guardamos uma cópia de cada um. O "código de segurança" serve para provar que a cópia não foi mudada.</p>
           <div id="fontes"></div>
         </div>
       </details>
       <details class="painel-sobre" id="sec-metodo">
-        <summary><span class="sobre-icone">?</span><span class="sobre-titulo"><strong>Como calculamos</strong><small>As regras usadas em cada número e gráfico.</small></span></summary>
+        <summary><span class="sobre-icone">?</span><span class="sobre-titulo"><strong>Como fazemos as contas</strong><small>De qual documento sai cada número e gráfico.</small></span></summary>
         <div class="conteudo"><ul class="lista" id="metodo"></ul></div>
       </details>
       <!-- Contagem de visitas (pedido do Carlos em 07/12/2026) -->
       <div class="painel-sobre sobre-aviso" id="sec-visitas">
         <span class="sobre-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
-        <span class="sobre-titulo"><strong>Contagem de visitas</strong><small>O site conta as visitas com o GoatCounter, sem cookies e sem guardar dados pessoais de quem visita.</small></span>
+        <span class="sobre-titulo"><strong>Contagem de visitas</strong><small>O site só conta quantas visitas recebeu, com o serviço GoatCounter, sem cookies e sem guardar dados pessoais. Ninguém fica sabendo quem você é.</small></span>
       </div>
     </section>
   </main>
 
   <footer class="rodape">
     <div class="largura">
-      <p><strong>Projeto independente</strong>, sem ligação com a Prefeitura de Eirunepé. Prévia para avaliação — nenhum dado de exemplo: todos os valores vêm dos documentos oficiais listados em "Sobre os dados".</p>
+      <p><strong>Projeto independente</strong>, sem ligação com a Prefeitura de Eirunepé. Todos os valores vêm de documentos oficiais. Veja quais são na parte "Sobre o site".</p>
       <p id="rodape-gerado" class="pequeno"></p>
     </div>
   </footer>
 
   <!-- Celular: menu fixo embaixo, como num aplicativo (mesma ordem do topo) -->
-  <nav class="nav-inferior" aria-label="Partes do painel">
+  <nav class="nav-inferior" aria-label="Partes do site">
     <a href="#folha" data-pagina="folha" aria-current="page">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.5a4 4 0 0 1 0 7.5"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span>Folha</span></a>
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.5a4 4 0 0 1 0 7.5"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg><span>Salários</span></a>
     <a href="#gastos" data-pagina="gastos">
       <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M21 20H3"/></svg><span>Gastos</span></a>
     <a href="#licitacoes" data-pagina="licitacoes">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Licitações</span></a>
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Compras</span></a>
     <a href="#sobre" data-pagina="sobre">
       <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg><span>Sobre</span></a>
   </nav>

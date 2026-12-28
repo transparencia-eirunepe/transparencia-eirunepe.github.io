@@ -11,11 +11,66 @@
   const CORES = { recebido: "#2563eb", contratado: "#0891b2", empenhado: "#d97706", liquidado: "#7c3aed", pago: "#059669", saldo: "#475569" };
   const CORES_ORIGEM = { "Receitas próprias": "#0891b2", "União": "#2563eb", "Estado": "#059669", "FUNDEB": "#d97706", "Outras": "#94a3b8" };
   const CORES_TIPO = {
-    "Pessoal e encargos (folha de pagamento)": "#2563eb", "Custeio e serviços": "#0891b2",
-    "Investimentos (obras e equipamentos)": "#d97706", "Dívida (juros e amortização)": "#7c3aed",
-    "Inversões financeiras": "#db2777", "Reserva de contingência": "#94a3b8",
+    "Salários e encargos": "#2563eb", "Contas e serviços do dia a dia": "#0891b2",
+    "Obras e equipamentos": "#d97706", "Pagamento de dívidas": "#7c3aed",
+    "Compra de bens e ações": "#db2777", "Reserva para imprevistos": "#94a3b8",
   };
-  const NOME_MEDIDA = { empenhado: "Empenhado", liquidado: "Liquidado", pago: "Pago" };
+  const NOME_MEDIDA = { empenhado: "Reservado", liquidado: "Conferido", pago: "Pago" };
+  // Nomes técnicos dos relatórios -> nomes simples na tela. O que não está aqui aparece como no documento.
+  const SIMPLES = {
+    // com o que o dinheiro foi gasto
+    "Pessoal e encargos (folha de pagamento)": "Salários e encargos", "Custeio e serviços": "Contas e serviços do dia a dia",
+    "Investimentos (obras e equipamentos)": "Obras e equipamentos", "Dívida (juros e amortização)": "Pagamento de dívidas",
+    "Inversões financeiras": "Compra de bens e ações", "Reserva de contingência": "Reserva para imprevistos",
+    "Serviços de pessoa física": "Serviços feitos por pessoas", "Serviços de pessoa jurídica": "Serviços feitos por empresas",
+    "Tributos e contribuições": "Impostos e contribuições", "Material de consumo": "Materiais do dia a dia",
+    "Auxílio financeiro a pessoas": "Ajuda em dinheiro a pessoas", "Material para distribuição gratuita": "Materiais para doar à população",
+    "Diárias": "Diárias (ajuda para viagens)", "Outras despesas de custeio": "Outras contas do dia a dia",
+    "Indenizações e restituições": "Indenizações e devoluções", "Passagens e locomoção": "Passagens e transporte",
+    "Despesas de anos anteriores": "Contas de anos anteriores", "Terceirizados (locação de mão de obra)": "Trabalhadores terceirizados",
+    "Serviços de tecnologia da informação": "Serviços de informática",
+    // áreas
+    "Legislativa": "Câmara de Vereadores", "Judiciária": "Justiça", "Essencial à Justiça": "Apoio à Justiça",
+    "Administração": "Administração da Prefeitura", "Assistência Social": "Ajuda social", "Previdência Social": "Aposentadorias e pensões",
+    "Direitos da Cidadania": "Direitos do cidadão", "Urbanismo": "Ruas, praças e serviços da cidade", "Habitação": "Moradia",
+    "Saneamento": "Água, esgoto e limpeza", "Gestão Ambiental": "Meio ambiente", "Organização Agrária": "Terras e assentamentos",
+    "Desporto e Lazer": "Esporte e lazer", "Encargos Especiais": "Dívidas e outras obrigações", "Reserva de Contingência": "Reserva para imprevistos",
+    // de onde veio o dinheiro
+    "Receitas próprias": "Da própria cidade", "União": "Governo federal", "Estado": "Governo do Estado", "FUNDEB": "Educação (FUNDEB)", "Outras": "Outros",
+    "IPTU": "Imposto de casas e terrenos (IPTU)", "ITBI": "Imposto na compra de imóveis (ITBI)",
+    "Imposto de Renda retido na fonte": "Imposto de renda tirado dos pagamentos", "ISS": "Imposto sobre serviços (ISS)",
+    "Taxas": "Taxas cobradas pela Prefeitura", "Contribuição de iluminação pública": "Taxa de iluminação das ruas",
+    "Rendimentos de aplicações e aluguéis": "Rendimento do dinheiro no banco e aluguéis", "Outras receitas próprias": "Outros valores da própria cidade",
+    "FPM (Fundo de Participação dos Municípios)": "Repasse federal para as cidades (FPM)", "ITR": "Imposto de terras rurais (ITR)",
+    "Royalties e compensações (União)": "Royalties, repasse federal", "SUS (saúde) — União": "Saúde (SUS), repasse federal",
+    "FNDE (educação: salário-educação, merenda, transporte)": "Merenda, transporte escolar e outros da educação (FNDE)",
+    "FUNDEB — complementação da União": "Reforço federal para a educação (FUNDEB)", "Assistência social (FNAS) — União": "Ajuda social, repasse federal",
+    "Outras transferências da União": "Outros repasses federais", "ICMS": "Imposto sobre vendas, repasse do Estado (ICMS)",
+    "IPVA": "Imposto de carros e motos (IPVA)", "IPI-exportação e CIDE": "Impostos sobre produtos e combustíveis (IPI e CIDE)",
+    "Royalties (Estado)": "Royalties, repasse do Estado", "Saúde — Estado": "Saúde, repasse do Estado",
+    "Outras transferências do Estado": "Outros repasses do Estado", "Outras transferências": "Outros repasses",
+    "Convênios e emendas da União (obras e equipamentos)": "Dinheiro federal para obras e equipamentos",
+    "Convênios do Estado (obras e equipamentos)": "Dinheiro do Estado para obras e equipamentos",
+    "Deduções para formação do FUNDEB": "Parte separada para a educação (FUNDEB)",
+    "Extraorçamentária (retenções e consignações)": "Valores que só passam pela Prefeitura",
+  };
+  const simples = (s) => SIMPLES[s] || s;
+  // Secretarias: nome curto, do jeito que as pessoas falam
+  const NOME_SECRETARIA = {
+    "020101": "Gabinete da Prefeita e do Vice", "020201": "Secretaria de Governo", "020301": "Secretaria de Administração",
+    "020401": "Secretaria de Finanças", "020501": "Secretaria de Educação", "020601": "Secretaria de Saúde", "020701": "Secretaria de Obras",
+    "020801": "Secretaria de Assistência Social e Habitação", "020901": "Secretaria de Segurança", "021001": "Secretaria de Agricultura e Pesca",
+    "021101": "Secretaria das Mulheres", "021201": "Secretaria de Esporte e Juventude", "021301": "Secretaria dos Povos Indígenas",
+    "021401": "Secretaria de Cultura", "021501": "Secretaria de Limpeza Pública", "021601": "Secretaria de Assuntos Extraordinários",
+    "021701": "Secretaria de Articulação e Representação", "021801": "Secretaria de Meio Ambiente e Turismo", "021901": "Secretaria de Comunicação e Tecnologia",
+    "030101": "Fundo de Assistência Social", "030201": "Fundo de Saúde", "030301": "Fundo da Defesa Civil", "099999": "Reserva para imprevistos",
+  };
+  // Troca os nomes técnicos pelos simples assim que os dados chegam (os números não mudam)
+  function simplificarNomes() {
+    for (const k of ["grupos_receita", "tipos_gasto", "detalhes_gasto"]) R[k] = R[k].map(simples);
+    for (const c of Object.keys(R.funcoes)) R.funcoes[c] = simples(R.funcoes[c]);
+    for (const c of Object.keys(R.unidades)) R.unidades[c] = NOME_SECRETARIA[c] || R.unidades[c];
+  }
   const POR_PAGINA = 25;
   const TELA_PEQUENA = window.matchMedia("(max-width: 700px)");   // registros em cartões
 
@@ -58,6 +113,11 @@
       return curto ? t : `${t} (horário de Eirunepé)`;
     } catch (e) { return d.toLocaleString("pt-BR"); }
   }
+  // Só o dia (no horário de Eirunepé): "06/12/2026"
+  function soDia(iso) {
+    if (!iso) return ND;
+    try { return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Eirunepe" }); } catch (e) { return new Date(iso).toLocaleDateString("pt-BR"); }
+  }
   const dataBR = (s) => (s ? s.slice(0, 10).split("-").reverse().join("/") : ND);
   const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -93,7 +153,7 @@
     }
     return partes.join(", ") + (comTotal && nums.length > 1 ? ` (${nums.length} meses)` : "");
   }
-  // Um seletor só para o ano: "2025 e 2026 juntos", "2025" ou "2026"
+  // Um seletor só para o ano: "2025 e 2026", "2025" ou "2026"
   function lerFiltrosDaTela() {
     const ano = $("filtro-ano").value;
     estado.anos = ano === "ambos" ? [2025, 2026] : [+ano];
@@ -104,10 +164,10 @@
   function atualizarResumoFiltros(comDados, faltando) {
     const partes = [estado.anos.join(" e "), nomePeriodo()];
     if (estado.orgao) partes.push(R.unidades[estado.orgao] || estado.orgao);
-    if (estado.medida !== "pago") partes.push(`gráficos: ${estado.medida}`);
+    if (estado.medida !== "pago") partes.push(`gráficos: dinheiro ${NOME_MEDIDA[estado.medida].toLowerCase()}`);
     $("meses-filtro").replaceChildren(
       el("strong", { texto: partes.join(" · ") }),
-      ` · ${comDados.length ? faixasDeMeses(comDados) : "nenhum mês com dados"}`,
+      ` · ${comDados.length ? faixasDeMeses(comDados) : "nenhum mês publicado"}`,
       faltando.length ? el("span", { class: "falta", texto: ` · ${faixasDeMeses(faltando, false)} ainda não publicado` }) : null);
     // Número no botão "Filtros" (celular): quantos filtros além do ano estão escolhidos
     const extras = (estado.periodo !== "ano") + !!estado.orgao + (estado.medida !== "pago");
@@ -134,23 +194,23 @@
   const ordenados = (mapa) => [...mapa].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const origemDoCodigo = (ci) => R.origens_receita[R.codigos_receita[ci][3]];
   const grupoDoCodigo = (ci) => R.grupos_receita[R.codigos_receita[ci][2]];
-  const areaDaFicha = (fi) => R.funcoes[R.fichas[fi][3].slice(0, 2)] || `Função ${R.fichas[fi][3].slice(0, 2)}`;
+  const areaDaFicha = (fi) => R.funcoes[R.fichas[fi][3].slice(0, 2)] || `Área ${R.fichas[fi][3].slice(0, 2)}`;
 
   function docsDe(linhas, idxDoc) {
     const ids = new Set(linhas.map((l) => l[idxDoc]));
     return [...ids].map((id) => R.documentos[id]).filter(Boolean);
   }
   function textoFonte(nome, docs) {
-    if (!docs.length) return `Fonte: ${nome}. Sem documentos para o filtro escolhido.`;
+    if (!docs.length) return `De onde veio: ${nome}. Não há documento para o que você escolheu.`;
     const meses = docs.map((d) => d.ano * 100 + d.mes).sort((a, b) => a - b);
     const ini = meses[0], fim = meses[meses.length - 1];
     const coleta = docs.map((d) => d.coletado).sort().pop();
     const periodo = ini === fim ? `${MESES[(ini % 100) - 1]}/${Math.floor(ini / 100)}` :
       `${MESES[(ini % 100) - 1]}/${Math.floor(ini / 100)} a ${MESES[(fim % 100) - 1]}/${Math.floor(fim / 100)}`;
-    return `Fonte: ${nome} — ${docs.length} documento(s), ${periodo}. Coletado em ${dataHora(coleta)}.`;
+    return `De onde veio: ${nome} (${periodo}). Copiado em ${soDia(coleta)}.`;
   }
   function preencherFonte(id, nome, docs) {
-    $(id).replaceChildren(textoFonte(nome, docs), " ", el("a", { href: "#sec-fontes", texto: "Ver documentos" }));
+    $(id).replaceChildren(textoFonte(nome, docs), " ", el("a", { href: "#sec-fontes", texto: "Ver os documentos" }));
   }
 
   // ---------------- Desenho do painel ----------------
@@ -177,9 +237,9 @@
 
     // Mês a mês
     const series = [
-      ...(temOrgao ? [] : [{ chave: "recebido", nome: "Recebido", cor: CORES.recebido }]),
-      { chave: "empenhado", nome: "Empenhado", cor: CORES.empenhado },
-      { chave: "pago", nome: "Pago", cor: CORES.pago },
+      ...(temOrgao ? [] : [{ chave: "recebido", nome: "Entrou", cor: CORES.recebido }]),
+      { chave: "empenhado", nome: "Reservado", cor: CORES.empenhado },
+      { chave: "pago", nome: "Saiu (pago)", cor: CORES.pago },
     ];
     const recMes = agrupar(rec, (r) => chave(r[0], r[1]), 3);
     const empMes = agrupar(desp, (d) => chave(d[0], d[1]), 3);
@@ -194,10 +254,10 @@
     }));
     ultimoMensal = { pontos, series };
     desenharMensal();
-    preencherFonte("f-mensal", "Balancetes da Receita e da Despesa da Prefeitura", [...docsDe(rec, 4), ...docsDe(desp, 6)]);
+    preencherFonte("f-mensal", "relatórios mensais da Prefeitura", [...docsDe(rec, 4), ...docsDe(desp, 6)]);
 
     // Distribuições da despesa
-    const fonteDesp = `Balancete da Despesa da Prefeitura (valor ${nomeMed.toLowerCase()})`;
+    const fonteDesp = `relatório mensal de gastos da Prefeitura, dinheiro ${nomeMed.toLowerCase()}`;
     const porTipo = agrupar(desp, (d) => R.tipos_gasto[R.fichas[d[2]][6]], idx);
     Graficos.rosca($("g-tipo"), [...porTipo].map(([rotulo, valor]) => ({ rotulo, valor })),
       { formatar: (v, curto) => (curto ? fmtCurto(v) : fmt(v)), cores: CORES_TIPO });
@@ -213,16 +273,16 @@
     const gOrigem = $("g-origem"), gRec = $("g-receita");
     const brutas = rec.filter((r) => origemDoCodigo(r[2]) !== "Deduções");
     if (temOrgao) {
-      gOrigem.replaceChildren(el("p", { class: "vazio", texto: "As receitas não são separadas por órgão nos relatórios oficiais: escolha \"Todos os órgãos\" para ver as receitas." }));
+      gOrigem.replaceChildren(el("p", { class: "vazio", texto: "A Prefeitura não publica o dinheiro que entrou separado por secretaria. Escolha \"Todas as secretarias\" para ver." }));
       gRec.replaceChildren();
     } else {
       const porOrigem = agrupar(brutas, (r) => origemDoCodigo(r[2]), 3);
-      Graficos.faixa(gOrigem, [...porOrigem].map(([rotulo, valor]) => ({ rotulo, valor, cor: CORES_ORIGEM[rotulo] || "#94a3b8" })), { formatar: fmt });
+      Graficos.faixa(gOrigem, [...porOrigem].map(([rotulo, valor]) => ({ rotulo: simples(rotulo), valor, cor: CORES_ORIGEM[rotulo] || "#94a3b8" })), { formatar: fmt });
       const porGrupo = agrupar(brutas, (r) => grupoDoCodigo(r[2]), 3);
       Graficos.barrasH(gRec, [...porGrupo].map(([rotulo, valor]) => ({ rotulo, valor })), { formatar: fmt, cor: "#2563eb", limite: 8, expandir: true });
-      if (deducoes) gRec.append(el("p", { class: "pequeno", texto: `Deduções para formação do FUNDEB no período: ${fmt(-deducoes)} (a lei manda separar parte do FPM, ICMS, IPVA etc.; já descontadas do total recebido).` }));
+      if (deducoes) gRec.append(el("p", { class: "pequeno", texto: `A lei manda separar uma parte destes valores para a educação (FUNDEB): ${fmt(-deducoes)}. Essa parte já foi tirada do total que entrou.` }));
     }
-    preencherFonte("f-receita", "Balancete da Receita da Prefeitura (arrecadado no mês)", docsDe(rec, 4));
+    preencherFonte("f-receita", "relatório mensal do dinheiro que entrou, da Prefeitura", docsDe(rec, 4));
 
     desenharFrases({ periodo: comDespesa.length ? comDespesa : comReceita, recebido, emp, pago, porArea, porGrupo: temOrgao ? null : agrupar(brutas, (r) => grupoDoCodigo(r[2]), 3), nomeMed });
     desenharTabela();
@@ -252,42 +312,42 @@
     const comparacao = !temOrgao && recebido > 0 && pago != null ? barraComparacao("Saiu (pago)", pago, recebido, "do que entrou") : null;
     $("cartoes").replaceChildren(
       temOrgao
-        ? cartao({ titulo: "Entrou (recebido)", valor: "não se aplica", texto: "As receitas não são separadas por órgão nos relatórios oficiais.", cor: CORES.recebido, ic: "entrada", destaque: true })
-        : cartao({ titulo: "Entrou (recebido)", valor: recebido ?? ND, cor: CORES.recebido, ic: "entrada", destaque: true, extra: comparacao,
-          texto: recebido == null ? "Sem relatório de receita para estes meses." : `Já descontados ${fmt(-deducoes)} separados por lei para o FUNDEB.` }),
-      cartao({ titulo: "Empenhado", valor: emp ?? ND, texto: "Reservado para gastos.", cor: CORES.empenhado, ic: "empenho" }),
-      cartao({ titulo: "Liquidado", valor: liq ?? ND, texto: "Serviço ou entrega conferidos.", cor: CORES.liquidado, ic: "conferido" }),
-      cartao({ titulo: "Pago", valor: pago ?? ND, texto: "Saiu da conta da Prefeitura.", cor: CORES.pago, ic: "saida" }),
+        ? cartao({ titulo: "Entrou (dinheiro recebido)", valor: "não se aplica", texto: "A Prefeitura não publica o que entrou separado por secretaria.", cor: CORES.recebido, ic: "entrada", destaque: true })
+        : cartao({ titulo: "Entrou (dinheiro recebido)", valor: recebido ?? ND, cor: CORES.recebido, ic: "entrada", destaque: true, extra: comparacao,
+          texto: recebido == null ? "A Prefeitura ainda não publicou estes meses." : `Todo o dinheiro que a Prefeitura recebeu. Já tiramos ${fmtGrande(-deducoes)} que a lei separa para a educação (FUNDEB).` }),
+      cartao({ titulo: "Reservado (empenhado)", valor: emp ?? ND, texto: "Dinheiro separado para pagar compras e serviços.", cor: CORES.empenhado, ic: "empenho" }),
+      cartao({ titulo: "Conferido (liquidado)", valor: liq ?? ND, texto: "O produto chegou ou o serviço foi feito.", cor: CORES.liquidado, ic: "conferido" }),
+      cartao({ titulo: "Pago", valor: pago ?? ND, texto: "Dinheiro que já saiu da conta da Prefeitura.", cor: CORES.pago, ic: "saida" }),
       temOrgao || recebido == null || pago == null
-        ? cartao({ titulo: "Entrou − saiu", valor: ND, texto: temOrgao ? "Não se aplica a um órgão só." : "Faltam dados para o cálculo.", cor: CORES.saldo, ic: "balanca" })
-        : cartao({ titulo: "Entrou − saiu", valor: recebido - pago, texto: "Recebido menos pago. Não é o saldo em caixa.", cor: CORES.saldo, ic: "balanca" }),
+        ? cartao({ titulo: "Entrou menos saiu", valor: ND, texto: temOrgao ? "Só dá para calcular com todas as secretarias." : "Faltam números para fazer a conta.", cor: CORES.saldo, ic: "balanca" })
+        : cartao({ titulo: "Entrou menos saiu", valor: recebido - pago, texto: "A diferença entre o que entrou e o que foi pago. Não é o dinheiro que está no banco.", cor: CORES.saldo, ic: "balanca" }),
     );
   }
 
   // Frases curtas, calculadas a partir dos mesmos números dos cartões e gráficos
   function desenharFrases({ periodo, recebido, emp, pago, porArea, porGrupo, nomeMed }) {
     const frases = [];
-    const quando = periodo.length ? `De ${faixasDeMeses(periodo, false)}` : "No período escolhido";
+    const quando = periodo.length ? `De ${faixasDeMeses(periodo, false)}` : "No tempo escolhido";
     if (estado.orgao) {
       const orgao = R.unidades[estado.orgao] || estado.orgao;
-      if (pago != null) frases.push(`${quando}, os pagamentos de ${orgao} somaram ${fmtGrande(pago)}.`);
+      if (pago != null) frases.push(`${quando}, ${orgao}: foram pagos ${fmtGrande(pago)}.`);
     } else if (recebido != null && pago != null) {
-      frases.push(`${quando}, a Prefeitura recebeu ${fmtGrande(recebido)} e pagou ${fmtGrande(pago)}.`);
+      frases.push(`${quando}, entraram ${fmtGrande(recebido)} na Prefeitura e saíram ${fmtGrande(pago)}.`);
     }
-    if (emp > 0 && pago != null) frases.push(`O valor pago equivale a ${pct(pago, emp)} do valor empenhado (reservado) no mesmo período.`);
+    if (emp > 0 && pago != null) frases.push(`De cada R$ 100 reservados para gastar, cerca de R$ ${Math.round((pago / emp) * 100).toLocaleString("pt-BR")} já foram pagos.`);
     const areas = ordenados(porArea), totalAreas = areas.reduce((t, [, v]) => t + v, 0);
     if (areas.length) {
-      frases.push(`As áreas com mais gasto (${nomeMed.toLowerCase()}) foram ${areas[0][0]} (${pct(areas[0][1], totalAreas)})` +
+      frases.push(`Onde mais se gastou${estado.medida === "pago" ? "" : ` (dinheiro ${nomeMed.toLowerCase()})`}: ${areas[0][0]} (${pct(areas[0][1], totalAreas)})` +
         (areas[1] ? ` e ${areas[1][0]} (${pct(areas[1][1], totalAreas)}).` : "."));
     }
     if (porGrupo) {
       const grupos = ordenados(porGrupo), totalG = grupos.reduce((t, [, v]) => t + v, 0);
       if (grupos.length) {
-        frases.push(`As maiores fontes de receita foram ${grupos[0][0]} (${pct(grupos[0][1], totalG)})` +
+        frases.push(`De onde mais veio dinheiro: ${grupos[0][0]} (${pct(grupos[0][1], totalG)})` +
           (grupos[1] ? ` e ${grupos[1][0]} (${pct(grupos[1][1], totalG)}).` : "."));
       }
     }
-    if (!frases.length) frases.push("Não há dados publicados para o filtro escolhido.");
+    if (!frases.length) frases.push("A Prefeitura não publicou números para o que você escolheu.");
     $("em-resumo").replaceChildren(...frases.map((t) => el("li", { texto: t })));
   }
 
@@ -315,19 +375,19 @@
         agreg.set(d[2], a);
       }
       const cols = [
-        { t: "Ano", k: "ano" }, { t: "Órgão", k: "orgao" }, { t: "Área", k: "area" }, { t: "Ação", k: "acao" },
-        { t: "Tipo de gasto", k: "tipo" }, { t: "Natureza da despesa", k: "natureza" },
-        { t: "Empenhado", k: "e", num: true }, { t: "Liquidado", k: "l", num: true }, { t: "Pago", k: "p", num: true },
-        { t: "Credor", k: "credor" }, { t: "Fonte", k: "fonte", doc: true },
+        { t: "Ano", k: "ano" }, { t: "Secretaria", k: "orgao" }, { t: "Área", k: "area" }, { t: "Programa", k: "acao" },
+        { t: "Com o que gastou", k: "tipo" }, { t: "Nome no documento", k: "natureza" },
+        { t: "Reservado", k: "e", num: true }, { t: "Conferido", k: "l", num: true }, { t: "Pago", k: "p", num: true },
+        { t: "Quem recebeu", k: "credor" }, { t: "De onde veio", k: "fonte", doc: true },
       ];
       const linhas = [...agreg].map(([fi, a]) => {
         const f = R.fichas[fi];
         const docs = [...a.docs].map((id) => R.documentos[id]);
         return {
           ano: f[0], orgao: R.unidades[f[2]] || f[2], area: areaDaFicha(fi),
-          acao: `${f[3]} — ${R.acoes[f[3]] || ND}`, acaoNome: R.acoes[f[3]] || `Ação ${f[3]}`, tipo: R.detalhes_gasto[f[7]],
+          acao: `${f[3]} — ${R.acoes[f[3]] || ND}`, acaoNome: R.acoes[f[3]] || `Programa ${f[3]}`, tipo: R.detalhes_gasto[f[7]],
           natureza: `${f[4]} ${f[5]}`, e: a.e, l: a.l, p: a.p, credor: ND,
-          fonte: { texto: `Balancete da Despesa, ficha ${f[1]} (${docs.length} mês/meses)`, url: docs[0] && docs[0].pagina, coleta: docs.map((d) => d.coletado).sort().pop() },
+          fonte: { texto: `Relatório de gastos, linha ${f[1]} (${docs.length} ${docs.length === 1 ? "mês" : "meses"})`, url: docs[0] && docs[0].pagina, coleta: docs.map((d) => d.coletado).sort().pop() },
         };
       });
       return {
@@ -339,36 +399,36 @@
       if (!EMP) return { carregando: true };
       // Organizado para consulta: número, data, órgão, para quê, valores e a licitação/empresa citada
       const cols = [
-        { t: "Empenho", k: "numero" }, { t: "Data", k: "data" }, { t: "Órgão", k: "orgao" }, { t: "Para quê (histórico)", k: "hist" },
-        { t: "Empenhado", k: "e", num: true }, { t: "Liquidado", k: "l", num: true }, { t: "Pago", k: "p", num: true },
-        { t: "Licitação / empresa", k: "vinc" }, { t: "Fonte", k: "fonte", doc: true },
+        { t: "Empenho", k: "numero" }, { t: "Data", k: "data" }, { t: "Secretaria", k: "orgao" }, { t: "Para quê", k: "hist" },
+        { t: "Reservado", k: "e", num: true }, { t: "Conferido", k: "l", num: true }, { t: "Pago", k: "p", num: true },
+        { t: "Compra / empresa", k: "vinc" }, { t: "De onde veio", k: "fonte", doc: true },
       ];
       const linhas = EMP.linhas.filter((x) => selecao.has(chave(x[0], x[1])) && (!estado.orgao || x[5] === estado.orgao))
         .sort((a, b) => a[0] - b[0] || (+a[2] || 0) - (+b[2] || 0)).map((x) => {
           const doc = R.documentos[x[19]];
           return {
             numero: `${x[2]}/${x[0]}`, data: x[4] ? dataBR(x[4]) : ND, orgao: R.unidades[x[5]] || x[5],
-            hist: x[9] + (x[10] ? " [texto pode estar cortado: arquivo convertido do PDF]" : ""),
+            hist: x[9] + (x[10] ? " [o texto pode estar cortado no documento]" : ""),
             natureza: `${x[7]} — ${detalheNatureza(x[7])}`,
             e: x[11] + x[12] - x[13], l: x[14], p: x[15], vinc: textoVinculo(VINC_POR_EMP.get(chaveEmp(x[0], x[2]))),
             situacao: dataBR(x[17]),
-            fonte: { texto: `Listagem ${MESES[x[1] - 1]}/${x[0]}, linha ${x[20]}`, url: doc && doc.pagina, coleta: doc && doc.coletado },
+            fonte: { texto: `Lista de empenhos de ${MESES[x[1] - 1]}/${x[0]}, linha ${x[20]}`, url: doc && doc.pagina, coleta: doc && doc.coletado },
           };
         });
       const tem2025 = estado.anos.includes(2025);
       return {
         cols, linhas,
-        nota: (tem2025 ? "A Prefeitura não publicou a lista de empenhos de 2025 (verificado em 06/12/2026): para 2025, veja a aba \"Por ação\". " : "") +
-          "Empenhado = valor empenhado + reforços − anulações. Liquidado e pago são a situação na data do relatório do mês. " +
-          "O relatório não traz o credor (quem recebe): a coluna \"Licitação / empresa\" só é preenchida quando o texto do empenho cita um contrato ou licitação publicada no PNCP.",
+        nota: (tem2025 ? "A Prefeitura não publicou a lista de empenhos de 2025 (conferido em 27/12/2026). Para ver 2025, toque em \"Por programa\". " : "") +
+          "Cada linha é um empenho, ou seja, uma reserva de dinheiro para um gasto. " +
+          "A lista da Prefeitura não diz quem recebeu. Só mostramos a empresa quando o texto cita um contrato ou uma licitação que achamos no site de compras do governo (PNCP).",
         cartao: { titulo: "hist", sub: ["numero", "data", "orgao"], valores: ["e", "l", "p"], detalhes: ["vinc", "natureza", "situacao"] },
       };
     }
     if (!LANC) return { carregando: true };
-    const nomesTipo = ["Receita", "Dedução (FUNDEB)", "Extraorçamentária — não é receita"];
+    const nomesTipo = ["Dinheiro que entrou", "Parte separada para a educação (FUNDEB)", "Só passa pela Prefeitura"];
     const cols = [
-      { t: "Data", k: "data" }, { t: "Código", k: "codigo" }, { t: "Descrição", k: "desc" }, { t: "Grupo", k: "grupo" },
-      { t: "Tipo", k: "tipo" }, { t: "Valor", k: "v", num: true }, { t: "Fonte", k: "fonte", doc: true },
+      { t: "Data", k: "data" }, { t: "Código", k: "codigo" }, { t: "Nome no documento", k: "desc" }, { t: "De onde veio o dinheiro", k: "grupo" },
+      { t: "Tipo", k: "tipo" }, { t: "Valor", k: "v", num: true }, { t: "Documento", k: "fonte", doc: true },
     ];
     const linhas = LANC.linhas.filter((x) => selecao.has(`${String(x[0]).slice(0, 4)}-${String(x[0]).slice(4, 6)}`)).map((x) => {
       const doc = R.documentos[x[5]];
@@ -377,20 +437,20 @@
       return {
         data: `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`, codigo: cod[0], desc: LANC.descricoes[x[4]] || cod[1],
         grupo: R.grupos_receita[cod[2]], tipo: nomesTipo[x[3]], v: x[2],
-        fonte: { texto: `Listagem de Receitas ${MESES[+d.slice(4, 6) - 1]}/${d.slice(0, 4)}, linha ${x[6]}`, url: doc && doc.pagina, coleta: doc && doc.coletado },
+        fonte: { texto: `Lista do dinheiro que entrou, ${MESES[+d.slice(4, 6) - 1]}/${d.slice(0, 4)}, linha ${x[6]}`, url: doc && doc.pagina, coleta: doc && doc.coletado },
       };
     });
     return {
       cols, linhas,
-      nota: (estado.orgao ? "O filtro de órgão não se aplica às receitas. " : "") +
-        "Linhas \"extraorçamentárias\" (retenções e consignações) são dinheiro de terceiros que passa pela Prefeitura: não entram no total recebido.",
+      nota: (estado.orgao ? "A Prefeitura não separa por secretaria o dinheiro que entrou. " : "") +
+        "As linhas \"Só passa pela Prefeitura\" são dinheiro de outros, como descontos do salário que ela repassa. Esse dinheiro não conta no total que entrou.",
       cartao: { titulo: "desc", sub: ["data", "grupo"], valores: ["v"], detalhes: ["codigo", "tipo"] },
     };
   }
   function detalheNatureza(nat) {
     const tipos = R.regras.tipos_gasto, elems = R.regras.elementos_custeio;
-    if (nat.startsWith("3.3")) return elems[nat.slice(7, 9)] || "Outras despesas de custeio";
-    return tipos[nat.slice(0, 3)] || "Outros";
+    if (nat.startsWith("3.3")) return simples(elems[nat.slice(7, 9)] || "Outras despesas de custeio");
+    return simples(tipos[nat.slice(0, 3)] || "Outros");
   }
 
   // Onde cada tabela é desenhada. "st" guarda busca, ordem e página; "redesenhar" refaz a tabela.
@@ -424,7 +484,7 @@
 
   // Desenha informação, totais, nota e a tabela (computador) ou os cartões (celular)
   function desenharRegistros(dados, linhas, alvo) {
-    $(alvo.info).textContent = `${linhas.length.toLocaleString("pt-BR")} registro(s)` + (alvo.st.busca ? ` com "${alvo.st.busca}"` : "") + ".";
+    $(alvo.info).textContent = `${linhas.length.toLocaleString("pt-BR")} ${(dados.unidade || ["item", "itens"])[linhas.length === 1 ? 0 : 1]} na lista` + (alvo.st.busca ? ` com "${alvo.st.busca}"` : "") + ".";
     $(alvo.nota).textContent = dados.nota || "";
     $(alvo.totais).replaceChildren(...dados.cols.filter((c) => c.num && !c.semTotal).map((c) => el("div", { class: "total" },
       el("span", { texto: c.rotuloTotal || `Total ${c.t.toLowerCase()}` }), el("strong", { texto: fmtCol(c, linhas.reduce((t, l) => t + (l[c.k] || 0), 0)) }))));
@@ -490,17 +550,17 @@
   function desenharListaCartoes(dados, linhas, alvo) {
     const st = alvo.st;
     const c = dados.cartao;
-    const rotulo = { natureza: "Tipo de gasto", situacao: "Valores em", ...Object.fromEntries(dados.cols.map((x) => [x.k, x.t])) };
+    const rotulo = { natureza: "Com o que gastou", situacao: "Valores até o dia", ...Object.fromEntries(dados.cols.map((x) => [x.k, x.t])) };
     const colDe = Object.fromEntries(dados.cols.map((x) => [x.k, x]));
     const mostrar = linhas.slice(0, (st.pagina + 1) * POR_PAGINA);
     const itens = mostrar.map((l) => {
       const item = el("article", { class: "item" });
       const sub = c.sub.map((k) => l[k]).filter((v) => v && v !== ND).join(" · ");
-      const botao = el("button", { type: "button", class: "item-mais", "aria-expanded": "false", texto: "Ver detalhes" });
+      const botao = el("button", { type: "button", class: "item-mais", "aria-expanded": "false", texto: "Ver mais" });
       botao.addEventListener("click", () => {
         const aberto = item.classList.toggle("aberto");
         botao.setAttribute("aria-expanded", String(aberto));
-        botao.textContent = aberto ? "Ocultar detalhes" : "Ver detalhes";
+        botao.textContent = aberto ? "Fechar" : "Ver mais";
       });
       item.append(
         el("p", { class: "item-sub", texto: sub }),
@@ -508,15 +568,15 @@
         el("div", { class: "item-valores" }, ...c.valores.map((k) => el("div", {}, el("span", { texto: rotulo[k] }), el("strong", { texto: fmtCol(colDe[k] || {}, l[k]) })))),
         el("dl", { class: "item-detalhes" }, ...c.detalhes.flatMap((k) => [el("dt", { texto: rotulo[k] || k }),
           el("dd", { class: l[k] === ND ? "nd" : "", texto: colDe[k] && colDe[k].num ? fmtCol(colDe[k], l[k]) : l[k] })])),
-        el("p", { class: "item-fonte" }, "Fonte: ", celulaFonte(l.fonte), l.fonte.coleta ? ` · coletado em ${dataHora(l.fonte.coleta, true)}` : ""),
+        el("p", { class: "item-fonte" }, "De onde veio: ", celulaFonte(l.fonte), l.fonte.coleta ? ` · copiado em ${soDia(l.fonte.coleta)}` : ""),
         botao);
       return item;
     });
-    $(alvo.lista).replaceChildren(...(itens.length ? itens : [el("p", { class: "vazio", texto: "Nenhum registro para os filtros escolhidos." })]));
+    $(alvo.lista).replaceChildren(...(itens.length ? itens : [el("p", { class: "vazio", texto: "Não achamos nada. Tente outra palavra ou mude os filtros." })]));
     $(alvo.tabela).replaceChildren();
     const restam = linhas.length - mostrar.length;
     if (restam > 0) {
-      const mais = el("button", { type: "button", class: "botao-mais", texto: `Mostrar mais (${restam.toLocaleString("pt-BR")} restantes)` });
+      const mais = el("button", { type: "button", class: "botao-mais", texto: `Mostrar mais (faltam ${restam.toLocaleString("pt-BR")})` });
       mais.addEventListener("click", () => { st.pagina++; alvo.redesenhar(); });
       $(alvo.paginacao).replaceChildren(mais);
     } else {
@@ -528,7 +588,7 @@
   function baixarCSV(tabela = ultimaTabela) {
     if (!tabela) return;
     const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
-    const cab = tabela.cols.flatMap((c) => (c.doc ? ["Documento de origem", "Endereço da fonte", "Coletado em (UTC)"] : [c.t]));
+    const cab = tabela.cols.flatMap((c) => (c.doc ? ["Documento de origem", "Endereço da fonte", "Copiado em (UTC)"] : [c.t]));
     const linhas = tabela.linhas.map((l) => tabela.cols.flatMap((c) =>
       c.doc ? [l[c.k].texto, l[c.k].url || "", l[c.k].coleta || ""] : [c.qtd ? l[c.k] : c.num ? fmtNumCSV(l[c.k]) : l[c.k]]));
     const csv = "﻿" + [cab, ...linhas].map((r) => r.map(q).join(";")).join("\r\n");
@@ -555,9 +615,9 @@
     "Efetivo em Comissão": "#0891b2", "Não informada": "#94a3b8",
   };
   const NOME_VINCULO = {
-    "Contrato/Temporário": "Contrato temporário", "Efetivo": "Efetivo (concursado)",
-    "Função de Confiança": "Função de confiança", "Efetivo em Comissão": "Efetivo em comissão",
-    "Não informada": "Situação não informada",
+    "Contrato/Temporário": "Contrato temporário", "Efetivo": "Concursado (efetivo)",
+    "Função de Confiança": "Cargo de confiança", "Efetivo em Comissão": "Concursado em cargo de confiança",
+    "Não informada": "O documento não informa",
   };
   // Faixas de salário bruto (em centavos): [limite superior, rótulo]
   const FAIXAS = [
@@ -566,14 +626,14 @@
   ];
   let totalMesFolha = null, ultimaFolhaMensal = null, ultimaTabelaFolha = null, folhaDesenhada = false;
   const nomeVinculo = (s) => NOME_VINCULO[s] || s;
-  const nomePub = (p, longo = true) => `${(longo ? MESES_LONGOS : MESES)[p[1] - 1]}/${p[0]}` + (p[2] === "13" ? " — 13º salário" : "");
+  const nomePub = (p, longo = true) => `${(longo ? MESES_LONGOS : MESES)[p[1] - 1]}/${p[0]}` + (p[2] === "13" ? " (13º salário)" : "");
 
   function prepararFolha() {
     totalMesFolha = new Map(F.total_mes);
     const sel = $("folha-mes");
     // Mais recente primeiro; meses sem folha publicada aparecem desativados
     const itens = F.publicacoes.map((p, i) => ({ chave: p[0] * 100 + p[1] + (p[2] === "13" ? 0.5 : 0), i }));
-    for (const [a, m] of F.nao_publicados) itens.push({ chave: a * 100 + m, falta: `${MESES_LONGOS[m - 1]}/${a} — não publicada` });
+    for (const [a, m] of F.nao_publicados) itens.push({ chave: a * 100 + m, falta: `${MESES_LONGOS[m - 1]}/${a} (a Prefeitura não publicou)` });
     itens.sort((x, y) => y.chave - x.chave);
     sel.replaceChildren(...itens.map((x) => (x.falta ? el("option", { disabled: "", texto: x.falta }) :
       el("option", { value: String(x.i), texto: nomePub(F.publicacoes[x.i]) }))));
@@ -628,12 +688,12 @@
   }
   function textoFonteFolha(p) {
     const doc = R.documentos[p[3]];
-    if (!doc) return "Fonte: Folha de Pagamento (Prefeitura).";
-    return `Fonte: Folha de Pagamento — Relação Nominal de ${nomePub(p)} (Prefeitura)` +
-      (doc.publicado ? `, publicada em ${dataBR(doc.publicado)}` : "") + `. Coletado em ${dataHora(doc.coletado)}.`;
+    if (!doc) return "De onde veio: folha de pagamento da Prefeitura.";
+    return `De onde veio: folha de pagamento de ${nomePub(p)}, da Prefeitura` +
+      (doc.publicado ? `, publicada em ${dataBR(doc.publicado)}` : "") + `. Copiado em ${soDia(doc.coletado)}.`;
   }
   function preencherFonteFolha(id, texto) {
-    $(id).replaceChildren(texto, " ", el("a", { href: "#sec-fontes", texto: "Ver documentos" }));
+    $(id).replaceChildren(texto, " ", el("a", { href: "#sec-fontes", texto: "Ver os documentos" }));
   }
 
   function desenharFolha() {
@@ -645,19 +705,19 @@
     const doc = R.documentos[p[3]];
     const mensais = F.publicacoes.filter((q) => q[2] === "mensal");
     const ultimaMensal = mensais[mensais.length - 1];
-    $("folha-status").textContent = `Folhas publicadas de ${nomePub(mensais[0], false)} a ${nomePub(ultimaMensal, false)}` +
-      (doc && doc.publicado ? ` · esta foi publicada em ${dataBR(doc.publicado)}` : "") +
-      (doc ? ` · coletada em ${dataHora(doc.coletado, true)}` : "");
+    $("folha-status").textContent = (doc && doc.publicado ? `A Prefeitura publicou esta lista em ${dataBR(doc.publicado)}. ` : "") +
+      (doc ? `Copiamos em ${soDia(doc.coletado)}.` : "");
 
     // Aviso quando o próprio documento não fecha (lista × total impresso)
     const aviso = $("folha-aviso");
     const faltam = qtdDecl - linhas.length, difB = brutoDecl - brutoLista, difL = liqDecl - liqLista;
     if (faltam || difB || difL) {
-      const falta = [faltam > 0 ? `${fmtQtd(faltam)} vínculo(s)` : null, difB ? fmt(Math.abs(difB)) + " de bruto" : null].filter(Boolean).join(", ");
+      const dif = [faltam ? `${fmtQtd(Math.abs(faltam))} ${Math.abs(faltam) === 1 ? "nome" : "nomes"}` : null, difB ? fmt(Math.abs(difB)) : null].filter(Boolean).join(" e ");
       aviso.replaceChildren(icone("conferido"), el("p", {},
-        el("strong", { texto: "Diferença no documento da Prefeitura: " }),
-        `o total impresso é de ${fmtQtd(qtdDecl)} vínculos e ${fmt(brutoDecl)}; a lista traz ${fmtQtd(linhas.length)} vínculos, que somam ${fmt(brutoLista)} ` +
-        `(${difB >= 0 && faltam >= 0 ? "faltam" : "diferença de"} ${falta}). Os cartões acima usam o total impresso; a lista e os gráficos por vínculo, faixa e cargo, só quem aparece na lista. Nada foi corrigido.`));
+        el("strong", { texto: "A conta da Prefeitura não fecha certinho: " }),
+        `no fim do documento está escrito que são ${fmtQtd(qtdDecl)} nomes e ${fmt(brutoDecl)}. Mas a lista de nomes tem ${fmtQtd(linhas.length)} nomes, que somam ${fmt(brutoLista)}. ` +
+        (dif ? `A diferença é de ${dif}. ` : "") +
+        "Mostramos os dois números como estão, sem mudar nada. Isso não quer dizer que há algo errado, é um ponto para a Prefeitura explicar."));
       aviso.hidden = false;
     } else {
       aviso.hidden = true;
@@ -668,24 +728,24 @@
     const variacao = (atual, anterior, ehDinheiro) => {
       if (anterior == null || atual == null) return null;
       const d = atual - anterior;
-      const sinal = d > 0 ? "▲ +" : d < 0 ? "▼ −" : "= ";
-      const valor = ehDinheiro ? fmtGrande(Math.abs(d)) : fmtQtd(Math.abs(d));
-      return el("p", { class: "comparado", texto: `${sinal}${d ? valor : "igual"} em relação a ${nomePub(ant, false)}` });
+      const sinal = d > 0 ? "▲ " : "▼ ";
+      const valor = (ehDinheiro ? fmtGrande(Math.abs(d)) : fmtQtd(Math.abs(d))) + (d > 0 ? " a mais" : " a menos");
+      return el("p", { class: "comparado", texto: d ? `${sinal}${valor} do que em ${nomePub(ant)}` : `Igual a ${nomePub(ant)}` });
     };
     // Cartão azul grande (custo bruto) com a barra "líquido pago = x% do bruto" e quatro cartões coloridos
     const media = linhas.length ? Math.round(brutoLista / linhas.length) : null;
-    const barraLiquido = brutoDecl > 0 && liqDecl != null ? barraComparacao("Líquido pago", liqDecl, brutoDecl, "do bruto") : null;
+    const barraLiquido = brutoDecl > 0 && liqDecl != null ? barraComparacao("Foi para as pessoas", liqDecl, brutoDecl, "do total") : null;
     $("folha-cartoes").replaceChildren(
-      cartao({ titulo: tipo === "13" ? "13º salário (bruto)" : "Custo da folha (bruto)", valor: brutoDecl ?? ND, cor: CORES.recebido, ic: "pessoas", destaque: true,
-        texto: `${nomePub(p)}: salários e demais valores antes dos descontos, como impresso no documento.`,
+      cartao({ titulo: tipo === "13" ? "13º salário, total" : "Total dos salários", valor: brutoDecl ?? ND, cor: CORES.recebido, ic: "pessoas", destaque: true,
+        texto: `Em ${nomePub(p)}, antes dos descontos (valor bruto).`,
         extra: el("div", { class: "destaque-pe" }, variacao(brutoDecl, ant && ant[5], true), barraLiquido) }),
-      cartao({ titulo: "Vínculos na folha", valor: qtdDecl ?? ND, qtd: true, cor: CORES.empenhado, ic: "documento",
-        texto: "Linhas da folha. Quem tem dois cargos conta duas vezes.", extra: variacao(qtdDecl, ant && ant[4], false) }),
-      cartao({ titulo: "Líquido pago", valor: liqDecl ?? ND, cor: CORES.pago, ic: "saida", texto: "O que as pessoas receberam depois dos descontos." }),
+      cartao({ titulo: "Nomes na folha", valor: qtdDecl ?? ND, qtd: true, cor: CORES.empenhado, ic: "documento",
+        texto: "Quem tem dois cargos aparece duas vezes.", extra: variacao(qtdDecl, ant && ant[4], false) }),
+      cartao({ titulo: "Depois dos descontos", valor: liqDecl ?? ND, cor: CORES.pago, ic: "saida", texto: "O que as pessoas receberam de verdade (valor líquido)." }),
       cartao({ titulo: "Descontos", valor: brutoDecl != null && liqDecl != null ? brutoDecl - liqDecl : ND, cor: CORES.liquidado, ic: "balanca",
-        texto: "Bruto menos líquido: previdência, imposto de renda, empréstimos etc." }),
-      cartao({ titulo: "Média bruta por vínculo", valor: media ?? ND, cor: CORES.saldo, ic: "conferido",
-        texto: `Soma da lista dividida pelos ${fmtQtd(linhas.length)} vínculos listados.` }),
+        texto: "Foi tirado dos salários: aposentadoria, imposto de renda, empréstimos e outros." }),
+      cartao({ titulo: "Valor médio", valor: media ?? ND, cor: CORES.saldo, ic: "conferido",
+        texto: "Se o total fosse dividido por igual entre todos os nomes da lista, antes dos descontos." }),
     );
 
     // Agrupamentos (só quem aparece na lista)
@@ -697,12 +757,12 @@
       porFaixa.set(rotulo, porFaixa.get(rotulo) + 1);
     }
     const fonte = textoFonteFolha(p);
-    const listados = ` Considera os ${fmtQtd(linhas.length)} vínculos que aparecem na lista.`;
+    const listados = ` Conta feita com os ${fmtQtd(linhas.length)} nomes da lista.`;
     Graficos.rosca($("g-folha-vinculo"), [...porVinculo].map(([s, g]) => ({ rotulo: `${nomeVinculo(s)} (${fmtQtd(g.n)})`, valor: g.b, cor: CORES_VINCULO[s] })),
       { formatar: (v, curto) => (curto ? fmtCurto(v) : fmt(v)) });
     preencherFonteFolha("f-folha-vinculo", fonte + listados);
     Graficos.barrasH($("g-folha-faixa"), [...porFaixa].map(([rotulo, valor]) => ({ rotulo, valor })),
-      { formatar: (v) => `${fmtQtd(v)} ${v === 1 ? "vínculo" : "vínculos"}`, cor: "#0891b2", manterOrdem: true, limite: 10 });
+      { formatar: (v) => `${fmtQtd(v)} ${v === 1 ? "nome" : "nomes"}`, cor: "#0891b2", manterOrdem: true, limite: 10 });
     preencherFonteFolha("f-folha-faixa", fonte + listados);
     Graficos.barrasH($("g-folha-cargo"), [...porCargo].map(([c, g]) => ({ rotulo: `${c} (${fmtQtd(g.n)})`, valor: g.b })),
       { formatar: fmt, cor: "#2563eb", limite: 10, expandir: true });
@@ -718,28 +778,29 @@
     ultimaFolhaMensal = pontos;
     desenharFolhaMensal();
     const coletas = mensais.map((q) => R.documentos[q[3]]).filter(Boolean).map((d) => d.coletado).sort();
-    preencherFonteFolha("f-folha-mensal", `Fonte: Folha de Pagamento — Relação Nominal (Prefeitura), ${mensais.length} folhas mensais. ` +
-      (F.nao_publicados.length ? `Sem folha publicada: ${F.nao_publicados.map(([a, m]) => `${MESES[m - 1]}/${a}`).join(", ")}. ` : "") +
-      `Coletado em ${dataHora(coletas[coletas.length - 1])}.`);
+    preencherFonteFolha("f-folha-mensal", `De onde veio: ${mensais.length} folhas de pagamento da Prefeitura. ` +
+      (F.nao_publicados.length ? `A Prefeitura não publicou: ${F.nao_publicados.map(([a, m]) => `${MESES[m - 1]}/${a}`).join(", ")}. ` : "") +
+      `Copiado em ${soDia(coletas[coletas.length - 1])}.`);
 
     // Em poucas palavras
     const frases = [];
     frases.push(tipo === "13"
-      ? `A folha do 13º salário de ${ano} (publicada à parte da folha de dezembro) teve ${fmtQtd(qtdDecl)} vínculos e somou ${fmtGrande(brutoDecl)} bruto e ${fmtGrande(liqDecl)} líquido.`
-      : `Em ${MESES_LONGOS[mes - 1]}/${ano}, a folha da Prefeitura teve ${fmtQtd(qtdDecl)} vínculos e custou ${fmtGrande(brutoDecl)} (bruto). Depois dos descontos, foram pagos ${fmtGrande(liqDecl)} (líquido).`);
+      ? `O 13º salário de ${ano} somou ${fmtGrande(brutoDecl)} antes dos descontos. As pessoas receberam ${fmtGrande(liqDecl)}. A lista tem ${fmtQtd(qtdDecl)} nomes.`
+      : `Em ${MESES_LONGOS[mes - 1]} de ${ano}, os salários somaram ${fmtGrande(brutoDecl)} antes dos descontos. As pessoas receberam ${fmtGrande(liqDecl)}.`);
     const vinc = [...porVinculo].sort((a, b) => b[1].n - a[1].n);
     if (vinc.length) {
       const [s, g] = vinc[0];
-      frases.push(`${nomeVinculo(s)}: ${pct(g.n, linhas.length)} dos vínculos e ${pct(g.b, brutoLista)} do valor bruto da lista.`);
+      frases.push(`O tipo de contratação mais comum é "${nomeVinculo(s)}": ${fmtQtd(g.n)} dos ${fmtQtd(linhas.length)} nomes da lista.`);
     }
     const med = mediana(linhas.map((l) => l.b));
-    if (med != null) frases.push(`Metade dos vínculos tem salário bruto de até ${fmt(med)} no mês.`);
+    if (med != null) frases.push(`Metade dos nomes da lista ganha até ${fmt(med)} no mês, antes dos descontos.`);
     const cargos = [...porCargo].sort((a, b) => b[1].b - a[1].b);
-    if (cargos.length) frases.push(`O cargo que mais pesa na folha é ${cargos[0][0]}: ${fmtQtd(cargos[0][1].n)} vínculos, ${fmtGrande(cargos[0][1].b)} bruto.`);
+    if (cargos.length) frases.push(`O cargo que soma mais dinheiro é ${cargos[0][0]}: ${fmtQtd(cargos[0][1].n)} nomes e ${fmtGrande(cargos[0][1].b)}.`);
     if (ant) {
       const dq = qtdDecl - ant[4], db = brutoDecl - ant[5];
-      frases.push(`Em relação a ${nomePub(ant)}: ${dq === 0 ? "mesmo número de vínculos" : `${dq > 0 ? "+" : "−"}${fmtQtd(Math.abs(dq))} vínculos`} e ` +
-        `${db === 0 ? "mesmo valor bruto" : `${db > 0 ? "+" : "−"}${fmtGrande(Math.abs(db))} no bruto`}.`);
+      const mais = (d) => (d > 0 ? "a mais" : "a menos");
+      frases.push(`Comparando com ${nomePub(ant)}: ${dq === 0 ? "o mesmo número de nomes" : `${fmtQtd(Math.abs(dq))} nomes ${mais(dq)}`} e ` +
+        `${db === 0 ? "o mesmo valor" : `${fmtGrande(Math.abs(db))} ${mais(db)}`}.`);
     }
     $("folha-frases").replaceChildren(...frases.map((t) => el("li", { texto: t })));
 
@@ -753,7 +814,7 @@
   function desenharFolhaMensal() {
     if (!ultimaFolhaMensal || $("folha").hidden) return;
     Graficos.linhas($("g-folha-mensal"), ultimaFolhaMensal,
-      [{ chave: "bruto", nome: "Bruto", cor: CORES.recebido }, { chave: "liquido", nome: "Líquido", cor: CORES.pago }],
+      [{ chave: "bruto", nome: "Antes dos descontos", cor: CORES.recebido }, { chave: "liquido", nome: "Depois dos descontos", cor: CORES.pago }],
       { formatar: fmt, formatarCurto: (v) => fmtCurto(v) });
   }
 
@@ -762,28 +823,28 @@
     if (estadoFolha.aba === "cargos") {
       const doc = R.documentos[p[3]];
       const cols = [
-        { t: "Cargo", k: "cargo" }, { t: "Vínculos", k: "q", num: true, qtd: true },
-        { t: "Bruto", k: "b", num: true }, { t: "Líquido", k: "l", num: true },
-        { t: "Média bruta", k: "m", num: true, semTotal: true }, { t: "Fonte", k: "fonte", doc: true },
+        { t: "Cargo", k: "cargo" }, { t: "Nomes", k: "q", num: true, qtd: true, rotuloTotal: "Nomes na lista" },
+        { t: "Antes dos descontos", k: "b", num: true, rotuloTotal: "Soma antes dos descontos" }, { t: "Depois dos descontos", k: "l", num: true, rotuloTotal: "Soma depois dos descontos" },
+        { t: "Valor médio", k: "m", num: true, semTotal: true }, { t: "De onde veio", k: "fonte", doc: true },
       ];
       const linhas = [...estadoFolha.porCargo].map(([cargo, g]) => ({
         cargo, q: g.n, b: g.b, l: g.l, m: Math.round(g.b / g.n),
-        fonte: { texto: `Folha ${nomePub(p, false)} (soma das linhas do cargo)`, url: doc && doc.pagina, coleta: doc && doc.coletado },
+        fonte: { texto: `Folha ${nomePub(p, false)} (soma de quem tem este cargo)`, url: doc && doc.pagina, coleta: doc && doc.coletado },
       }));
       return {
-        cols, linhas, nota: "Soma dos vínculos que aparecem na lista publicada, agrupados pelo nome do cargo como está no documento.",
+        cols, linhas, unidade: ["cargo", "cargos"], nota: "Juntamos todos que têm o mesmo nome de cargo no documento. O valor médio é antes dos descontos.",
         cartao: { titulo: "cargo", sub: [], valores: ["q", "b", "m"], detalhes: ["l"] },
       };
     }
     const cols = [
-      { t: "Nome", k: "nome" }, { t: "Cargo", k: "cargo" }, { t: "Vínculo", k: "vinculo" }, { t: "Carga horária", k: "carga" },
-      { t: "Bruto", k: "b", num: true }, { t: "Total do mês", k: "t", num: true, rotuloTotal: "Soma do total do mês" },
-      { t: "Líquido", k: "l", num: true }, { t: "Fonte", k: "fonte", doc: true },
+      { t: "Nome", k: "nome" }, { t: "Cargo", k: "cargo" }, { t: "Tipo de contratação", k: "vinculo" }, { t: "Horas de trabalho", k: "carga" },
+      { t: "Antes dos descontos", k: "b", num: true, rotuloTotal: "Soma antes dos descontos" }, { t: "Total do mês", k: "t", num: true, rotuloTotal: "Soma do total do mês" },
+      { t: "Depois dos descontos", k: "l", num: true, rotuloTotal: "Soma depois dos descontos" }, { t: "De onde veio", k: "fonte", doc: true },
     ];
     return {
-      cols, linhas: estadoFolha.linhas,
-      nota: "Como publicado pela Prefeitura. O documento não traz CPF nem a secretaria de cada pessoa; não mostramos a data de admissão. " +
-        "Nomes iguais podem ser pessoas diferentes, e uma pessoa com dois cargos aparece duas vezes. \"Total do mês\" é uma coluna do próprio documento.",
+      cols, linhas: estadoFolha.linhas, unidade: ["nome", "nomes"],
+      nota: "A lista é igual à que a Prefeitura publicou. Ela não diz em qual secretaria cada pessoa trabalha. Nomes iguais podem ser de pessoas diferentes. " +
+        "\"Total do mês\" é uma coluna do documento da Prefeitura, que não explica a diferença para o valor antes dos descontos.",
       cartao: { titulo: "nome", sub: ["cargo", "vinculo"], valores: ["b", "l"], detalhes: ["t", "carga"] },
     };
   }
@@ -832,13 +893,16 @@
   // LIC.contratos[i]    = [controle, número, ano, licitação|-1, fornecedor|-1, objeto, assinatura, vigência início, fim, valor global, tipo, url, doc]
   // LIC.vinculos[i]     = [ano do empenho, nº do empenho, licitação|-1, contrato|-1, fornecedor|-1, certeza, citado, motivo]
   // =============================================================================================
-  const NOME_CERTEZA = { alta: "Ligação certa", media: "Ligação provável", so_licitacao: "Empresa não identificada", nao_encontrada: "Não achada no PNCP" };
-  const NOME_PESSOA = { PJ: "Empresa", PF: "Pessoa física", outro: "Outro" };
+  const NOME_CERTEZA = { alta: "Certeza: alta", media: "Certeza: média", so_licitacao: "Não dá para saber a empresa", nao_encontrada: "Não achamos essa compra" };
+  const NOME_PESSOA = { PJ: "Empresa", PF: "Pessoa", outro: "Outro" };
   const estadoLic = { aba: "empresas", busca: "", tipo: "", modalidade: "", ano: "", orgao: "", ordem: "ganho", pagina: 0, abertos: new Set() };
   const POR_PAGINA_LIC = 20;
   let VINC_POR_EMP = new Map(), EMP_POR_CHAVE = new Map(), ultimaTabelaLic = null, licPreparada = false;
   const chaveEmp = (ano, numero) => `${ano}-${numero}`;
-  const nomeLicitacao = (l) => `${LIC.modalidades[l[3]]} nº ${l[2]}/${l[1]}`;
+  // "Pregão - Eletrônico" -> "Pregão pela internet"; "Inexigibilidade" -> "Compra sem disputa (inexigibilidade)"
+  const nomeModalidade = (m) => m.replace(/ - Eletr[ôo]nic[oa]$/, " pela internet").replace(/ - Presencial$/, " presencial")
+    .replace(/^Dispensa( de Licitação)?$/, "Compra sem disputa (dispensa)").replace(/^Inexigibilidade$/, "Compra sem disputa (inexigibilidade)");
+  const nomeLicitacao = (l) => `${LIC.modalidades[l[3]].replace(/ - .*$/, "")} nº ${l[2]}/${l[1]}`;
   const nomeContrato = (c) => `Contrato nº ${c[1]}${String(c[1]).includes("/") ? "" : `/${c[2]}`}`;
   const docPessoa = (f) => (f[2] === "PF" ? `CPF ${f[0]}` : f[2] === "PJ" ? `CNPJ ${f[0]}` : f[0]);
 
@@ -847,9 +911,9 @@
     if (!v || !LIC) return "—";
     const f = v[4] >= 0 ? LIC.fornecedores[v[4]] : null;
     const lic = v[2] >= 0 ? nomeLicitacao(LIC.licitacoes[v[2]]) : null;
-    if (f) return `${f[1]} (${NOME_CERTEZA[v[5]].toLowerCase()}${lic ? `; ${lic}` : ""})`;
-    if (lic) return `${lic} — empresa não identificada`;
-    return `Cita ${v[6]} — não achado no PNCP`;
+    if (f) return `${f[1]}${lic ? `, ${lic}` : ""}${v[5] === "media" ? " (é provável, mas não é certo)" : ""}`;
+    if (lic) return `${lic}. Não dá para saber a empresa`;
+    return `O texto cita ${v[6]}, mas não achamos essa compra`;
   }
 
   function prepararLicitacoes() {
@@ -857,7 +921,7 @@
     licPreparada = true;
     VINC_POR_EMP = new Map(LIC.vinculos.map((v) => [chaveEmp(v[0], v[1]), v]));
     EMP_POR_CHAVE = new Map(EMP.linhas.map((x) => [chaveEmp(x[0], x[2]), x]));
-    LIC.modalidades.forEach((m, i) => $("lic-modalidade").append(el("option", { value: String(i), texto: m })));
+    LIC.modalidades.forEach((m, i) => $("lic-modalidade").append(el("option", { value: String(i), texto: nomeModalidade(m) })));
     const anos = [...new Set([...LIC.licitacoes.map((l) => l[1]), ...LIC.contratos.map((c) => c[2]), ...LIC.vinculos.map((v) => v[0])])]
       .filter(Boolean).sort((a, b) => b - a);
     anos.forEach((a) => $("lic-ano").append(el("option", { value: String(a), texto: String(a) })));
@@ -961,7 +1025,7 @@
   }
 
   // O PNCP publicou alguns resultados com quantidade e valor zerados: mostramos o zero e avisamos
-  const fmtGanho = (v) => (v === 0 ? "R$ 0,00 (zerado no PNCP)" : fmt(v));
+  const fmtGanho = (v) => (v === 0 ? "R$ 0,00 (a fonte publicou zero)" : fmt(v));
   // Valor em reais ou "não disponível" (quando não há nenhum empenho ligado)
   const valorOuND = (v, tem) => (tem ? fmt(v) : ND);
   // Quadradinhos coloridos: ganho (azul), contratado (verde-azulado), empenhado (laranja), pago (verde)
@@ -970,7 +1034,7 @@
     return el("div", { class: "ficha-valores" }, ...itens.map(([rotulo, texto], i) =>
       el("div", { style: { "--cor": CORES_FICHA[i % 4] } }, el("span", { texto: rotulo }), el("strong", { class: texto === ND ? "nd" : "", texto }))));
   }
-  function linkPNCP(url, texto = "Ver no PNCP") {
+  function linkPNCP(url, texto = "Ver o documento") {
     return url ? el("a", { href: url, target: "_blank", rel: "noopener", texto }) : ND;
   }
   // Tabela (computador) + lista empilhada (celular) com a mesma informação e uma linha de total
@@ -990,6 +1054,14 @@
         mini ? el("li", { class: "ml-total" }, el("div", { class: "ml-valores" }, ...mini.map(([r, v]) => el("div", {}, el("span", { texto: `${r}: ` }), v)))) : null),
     ];
   }
+  // A explicação de como chegamos à empresa, trocando os termos difíceis
+  const explicar = (m) => simples(String(m))
+    .replace(/O histórico( do empenho)?( também)? cita/g, "O texto do gasto$2 cita").replace(/o histórico também cita/g, "o texto do gasto também cita")
+    .replace(/, publicado no PNCP com esse número/, "").replace(/; no PNCP essa licitação \([^)]*\) tem um único vencedor:/, ". Só houve um ganhador:")
+    .replace(/ \([^()]* no PNCP\)/, "").replace(/que teve (\d+) vencedores; o empenho não diz qual deles vai receber/, "que teve $1 ganhadores. O texto não diz qual deles vai receber")
+    .replace(/mas o PNCP não traz o vencedor dela em formato de dados \(o resultado pode estar só nos documentos PDF da licitação\)/, "mas não achamos quem ganhou. O resultado pode estar só em um documento escaneado")
+    .replace(/ no PNCP/g, "").replace(/o objeto dele/g, "a descrição dele").replace(/O texto do objeto da licitação/, "A descrição da compra")
+    .replace(/o texto do objeto do contrato/, "a descrição do contrato").replace(/do empenho/g, "do gasto").replace(/no empenho/g, "no gasto").replace(/licitação/g, "compra");
   function tabelaEmpenhos(lista) {
     if (!lista.length) return [];
     let te = 0, tl = 0, tp = 0;
@@ -1000,19 +1072,19 @@
       const orgao = R.unidades[x[5]] || x[5];
       // Um selo para a tabela e outro para a lista do celular (um mesmo elemento não fica em dois lugares)
       const selo = () => el("span", { class: `certeza ${v[5]}`, texto: NOME_CERTEZA[v[5]] });
-      const quem = v[4] >= 0 ? LIC.fornecedores[v[4]][1] : "empresa não identificada";
+      const quem = v[4] >= 0 ? LIC.fornecedores[v[4]][1] : "Não dá para saber a empresa";
       return {
         celulas: [el("span", {}, `${x[2]}/${x[0]}`, el("br"), el("small", { texto: x[4] ? dataBR(x[4]) : `data ${ND}` })), orgao, x[9],
           fmt(val.e), fmt(val.l), fmt(val.p),
-          el("span", { title: v[7] }, selo(), el("br"), el("small", { texto: `cita ${v[6]}` }))],
-        mini: { titulo: `Empenho ${x[2]}/${x[0]} · ${x[4] ? dataBR(x[4]) : "data " + ND}`, sub: `${orgao} — ${x[9]}`,
-          valores: [["Empenhado", fmt(val.e)], ["Liquidado", fmt(val.l)], ["Pago", fmt(val.p)], ["Ligação", el("span", {}, selo(), ` ${quem}. ${v[7]}`)]] },
+          el("span", { title: explicar(v[7]) }, selo(), el("br"), el("small", { texto: `o texto cita ${v[6]}` }))],
+        mini: { titulo: `Empenho ${x[2]}/${x[0]} · ${x[4] ? dataBR(x[4]) : "data " + ND}`, sub: `${orgao}. ${x[9]}`,
+          valores: [["Reservado", fmt(val.e)], ["Conferido", fmt(val.l)], ["Pago", fmt(val.p)], ["Para quem", el("span", {}, selo(), ` ${quem}. ${explicar(v[7])}`)]] },
       };
     });
-    const cab = [{ t: "Empenho e data" }, { t: "Órgão" }, { t: "Para quê (histórico)", texto: true },
-      { t: "Empenhado", num: true }, { t: "Liquidado", num: true }, { t: "Pago", num: true }, { t: "Ligação" }];
-    return tabelaFicha(el("span", {}, `Empenhos ligados (${lista.length}) `, el("small", { texto: "— situação na data do relatório do mês" })), cab, linhas,
-      ["Total", "", "", fmt(te), fmt(tl), fmt(tp), ""], [["Total empenhado", fmt(te)], ["Liquidado", fmt(tl)], ["Pago", fmt(tp)]]);
+    const cab = [{ t: "Empenho e data" }, { t: "Secretaria" }, { t: "Para quê", texto: true },
+      { t: "Reservado", num: true }, { t: "Conferido", num: true }, { t: "Pago", num: true }, { t: "Certeza" }];
+    return tabelaFicha(el("span", {}, `Dinheiro reservado e pago (${lista.length} ${lista.length === 1 ? "reserva" : "reservas"})`), cab, linhas,
+      ["Total", "", "", fmt(te), fmt(tl), fmt(tp), ""], [["Total reservado", fmt(te)], ["Conferido", fmt(tl)], ["Pago", fmt(tp)]]);
   }
 
   function fichaEmpresa(E) {
@@ -1020,7 +1092,7 @@
     const aberto = estadoLic.abertos.has(`e${E.fi}`);
     const temEmp = E.empenhos.length > 0;
     const ficha = el("article", { class: `ficha ${f[2] === "PF" ? "pf" : "pj"}` });
-    const botao = el("button", { type: "button", class: "ficha-abrir", "aria-expanded": String(aberto), texto: aberto ? "Fechar detalhes" : "Ver licitações, contratos e empenhos" });
+    const botao = el("button", { type: "button", class: "ficha-abrir", "aria-expanded": String(aberto), texto: aberto ? "Fechar detalhes" : "Ver compras, contratos e pagamentos" });
     const detalhes = el("div", { class: "ficha-detalhes" });
     detalhes.hidden = !aberto;
     const desenharDetalhes = () => {
@@ -1028,20 +1100,20 @@
       const totLic = lics.reduce((t, [, g]) => t + g.v, 0);
       const totCtr = E.contratos.reduce((t, ci) => t + (LIC.contratos[ci][9] || 0), 0);
       detalhes.replaceChildren(
-        ...tabelaFicha(`Licitações ganhas (${lics.length})`,
-          [{ t: "Licitação" }, { t: "Objeto", texto: true }, { t: "Itens ganhos", num: true }, { t: "Valor ganho", num: true }, { t: "Fonte" }],
+        ...tabelaFicha(`Compras que ganhou (${lics.length})`,
+          [{ t: "Compra" }, { t: "O que é", texto: true }, { t: "Itens ganhos", num: true }, { t: "Valor ganho", num: true }, { t: "De onde veio" }],
           lics.map(([li, g]) => { const l = LIC.licitacoes[li]; const v = fmtGanho(g.v); return {
             celulas: [nomeLicitacao(l), l[4], fmtQtd(g.n), v, linkPNCP(l[9])],
-            mini: { titulo: nomeLicitacao(l), sub: l[4], valores: [["Itens ganhos", fmtQtd(g.n)], ["Valor ganho", v], ["Fonte", linkPNCP(l[9])]] } }; }),
+            mini: { titulo: nomeLicitacao(l), sub: l[4], valores: [["Itens ganhos", fmtQtd(g.n)], ["Valor ganho", v], ["De onde veio", linkPNCP(l[9])]] } }; }),
           ["Total", "", "", fmt(totLic), ""], [["Total ganho", fmt(totLic)]]),
         ...tabelaFicha(`Contratos (${E.contratos.length})`,
-          [{ t: "Contrato" }, { t: "Objeto", texto: true }, { t: "Assinatura" }, { t: "Vigência" }, { t: "Valor", num: true }, { t: "Fonte" }],
+          [{ t: "Contrato" }, { t: "O que é", texto: true }, { t: "Assinado em" }, { t: "Vale de" }, { t: "Valor", num: true }, { t: "De onde veio" }],
           E.contratos.map((ci) => { const c = LIC.contratos[ci]; const vig = `${dataBR(c[7])} a ${dataBR(c[8])}`; return {
             celulas: [nomeContrato(c) + (c[3] >= 0 ? ` (${nomeLicitacao(LIC.licitacoes[c[3]])})` : ""), c[5], dataBR(c[6]), vig, fmt(c[9]), linkPNCP(c[11])],
-            mini: { titulo: nomeContrato(c), sub: c[5], valores: [["Assinado", dataBR(c[6])], ["Vigência", vig], ["Valor", fmt(c[9])], ["Fonte", linkPNCP(c[11])]] } }; }),
+            mini: { titulo: nomeContrato(c), sub: c[5], valores: [["Assinado em", dataBR(c[6])], ["Vale de", vig], ["Valor", fmt(c[9])], ["De onde veio", linkPNCP(c[11])]] } }; }),
           ["Total", "", "", "", fmt(totCtr), ""], [["Total contratado", fmt(totCtr)]]),
         ...tabelaEmpenhos(E.empenhos),
-        ...(temEmp ? [] : [el("p", { class: "nota", texto: "Empenhado e pago: não disponível. Nenhum empenho publicado cita um contrato ou licitação desta empresa ou pessoa. Os relatórios da Prefeitura não informam quem recebeu cada pagamento, e a lista de empenhos de 2025 não foi publicada." })]));
+        ...(temEmp ? [] : [el("p", { class: "nota", texto: "Quanto foi reservado e pago: não disponível. Isso não quer dizer que nada foi pago. A Prefeitura não informa quem recebeu cada pagamento, e não publicou a lista de 2025." })]));
     };
     if (aberto) desenharDetalhes();
     botao.addEventListener("click", () => {
@@ -1049,19 +1121,19 @@
       if (abrir) { estadoLic.abertos.add(`e${E.fi}`); desenharDetalhes(); } else estadoLic.abertos.delete(`e${E.fi}`);
       detalhes.hidden = !abrir;
       botao.setAttribute("aria-expanded", String(abrir));
-      botao.textContent = abrir ? "Fechar detalhes" : "Ver licitações, contratos e empenhos";
+      botao.textContent = abrir ? "Fechar detalhes" : "Ver compras, contratos e pagamentos";
     });
-    const partes = [`${E.lics.size} licitaç${E.lics.size === 1 ? "ão" : "ões"}`, `${E.contratos.length} contrato${E.contratos.length === 1 ? "" : "s"}`,
-      `${E.empenhos.length} empenho${E.empenhos.length === 1 ? "" : "s"} ligado${E.empenhos.length === 1 ? "" : "s"}`];
+    const partes = [`${E.lics.size} compra${E.lics.size === 1 ? "" : "s"}`, `${E.contratos.length} contrato${E.contratos.length === 1 ? "" : "s"}`,
+      `${E.empenhos.length} reserva${E.empenhos.length === 1 ? "" : "s"}`];
     ficha.append(
       el("div", { class: "ficha-topo" },
         el("span", { class: "ficha-avatar" }, icone(f[2] === "PF" ? "pessoa" : "predio")),
         el("div", { class: "ficha-cab" }, el("h3", { class: "ficha-nome", texto: f[1] }), el("p", { class: "ficha-doc", texto: docPessoa(f) })),
         el("span", { class: `selo-pessoa ${f[2].toLowerCase()}`, texto: NOME_PESSOA[f[2]] || f[2] })),
       blocoValores([
-        ["Ganhou em licitações", E.lics.size ? fmt(E.ganho) : "—"],
-        ["Contratado", E.contratos.length ? fmt(E.contratado) : "—"],
-        ["Empenhado", valorOuND(E.e, temEmp)],
+        ["Ganhou nas compras", E.lics.size ? fmt(E.ganho) : "Nada na lista"],
+        ["Em contratos", E.contratos.length ? fmt(E.contratado) : "Nada na lista"],
+        ["Reservado", valorOuND(E.e, temEmp)],
         ["Pago", valorOuND(E.p, temEmp)],
       ]),
       el("p", { class: "ficha-resumo", texto: partes.join(" · ") }),
@@ -1073,7 +1145,7 @@
     const l = LIC.licitacoes[L.li];
     const aberto = estadoLic.abertos.has(`l${L.li}`);
     const ficha = el("article", { class: "ficha licitacao" });
-    const botao = el("button", { type: "button", class: "ficha-abrir", "aria-expanded": String(aberto), texto: aberto ? "Fechar detalhes" : "Ver vencedores, contratos e empenhos" });
+    const botao = el("button", { type: "button", class: "ficha-abrir", "aria-expanded": String(aberto), texto: aberto ? "Fechar detalhes" : "Ver quem ganhou, contratos e pagamentos" });
     const detalhes = el("div", { class: "ficha-detalhes" });
     detalhes.hidden = !aberto;
     const desenharDetalhes = () => {
@@ -1091,14 +1163,14 @@
             mini: { titulo: nomeBotao(fi), sub: docPessoa(LIC.fornecedores[fi]), valores: [["Itens", fmtQtd(g.n)], ["Valor ganho", fmtGanho(g.v)]] } })),
           ["Total", "", "", fmt(L.ganho)], [["Total ganho", fmt(L.ganho)]]),
         ...tabelaFicha(`Contratos (${L.contratos.length})`,
-          [{ t: "Contrato" }, { t: "Contratado" }, { t: "Assinatura" }, { t: "Valor", num: true }, { t: "Fonte" }],
+          [{ t: "Contrato" }, { t: "Com quem" }, { t: "Assinado em" }, { t: "Valor", num: true }, { t: "De onde veio" }],
           L.contratos.map((ci) => { const c = LIC.contratos[ci]; const f = c[4] >= 0 ? LIC.fornecedores[c[4]] : null; return {
             celulas: [nomeContrato(c), f ? f[1] : ND, dataBR(c[6]), fmt(c[9]), linkPNCP(c[11])],
-            mini: { titulo: nomeContrato(c), sub: f ? f[1] : ND, valores: [["Assinado", dataBR(c[6])], ["Valor", fmt(c[9])], ["Fonte", linkPNCP(c[11])]] } }; }),
+            mini: { titulo: nomeContrato(c), sub: f ? f[1] : ND, valores: [["Assinado em", dataBR(c[6])], ["Valor", fmt(c[9])], ["De onde veio", linkPNCP(c[11])]] } }; }),
           ["Total", "", "", fmt(totCtr), ""], [["Total contratado", fmt(totCtr)]]),
         ...tabelaEmpenhos(L.empenhos),
-        ...(L.empenhos.length ? [] : [el("p", { class: "nota", texto: "Empenhado e pago: não disponível. Nenhum empenho publicado cita esta licitação ou os contratos dela." })]),
-        el("p", { class: "nota" }, linkPNCP(l[9], "Abrir esta licitação no PNCP")));
+        ...(L.empenhos.length ? [] : [el("p", { class: "nota", texto: "Quanto foi reservado e pago: não disponível. A Prefeitura não publicou nenhum gasto que cite esta compra. Isso não quer dizer que nada foi pago." })]),
+        el("p", { class: "nota" }, linkPNCP(l[9], "Abrir esta compra no site do governo federal (PNCP)")));
     };
     if (aberto) desenharDetalhes();
     botao.addEventListener("click", () => {
@@ -1106,20 +1178,20 @@
       if (abrir) { estadoLic.abertos.add(`l${L.li}`); desenharDetalhes(); } else estadoLic.abertos.delete(`l${L.li}`);
       detalhes.hidden = !abrir;
       botao.setAttribute("aria-expanded", String(abrir));
-      botao.textContent = abrir ? "Fechar detalhes" : "Ver vencedores, contratos e empenhos";
+      botao.textContent = abrir ? "Fechar detalhes" : "Ver quem ganhou, contratos e pagamentos";
     });
     const temEmp = L.empenhos.length > 0;
     ficha.append(
       el("div", { class: "ficha-topo" },
         el("span", { class: "ficha-avatar" }, icone("martelo")),
         el("div", { class: "ficha-cab" }, el("h3", { class: "ficha-nome", texto: nomeLicitacao(l) }),
-          el("p", { class: "ficha-doc", texto: `Publicada no PNCP em ${dataBR(l[6])} · ${l[5]}${l[11] ? " · registro de preços" : ""}` })),
-        el("span", { class: "selo-pessoa", texto: `${L.venc.size} vencedor${L.venc.size === 1 ? "" : "es"}` })),
+          el("p", { class: "ficha-doc", texto: `${nomeModalidade(LIC.modalidades[l[3]])} · Publicada em ${dataBR(l[6])} · ${l[5]}${l[11] ? " · Só combina o preço para comprar depois" : ""}` })),
+        el("span", { class: "selo-pessoa", texto: L.venc.size === 1 ? "1 ganhador" : L.venc.size ? `${L.venc.size} ganhadores` : "Ganhador não informado" })),
       el("p", { class: "ficha-resumo", texto: l[4] }),
       blocoValores([
-        ["Valor ganho (homologado)", L.venc.size ? fmt(L.ganho) : ND],
-        ["Contratado", L.contratos.length ? fmt(L.contratado) : "—"],
-        ["Empenhado", valorOuND(L.e, temEmp)],
+        ["Valor ganho", L.venc.size ? fmt(L.ganho) : ND],
+        ["Em contratos", L.contratos.length ? fmt(L.contratado) : "Nada na lista"],
+        ["Reservado", valorOuND(L.e, temEmp)],
         ["Pago", valorOuND(L.p, temEmp)],
       ]),
       botao, detalhes);
@@ -1128,8 +1200,8 @@
 
   function fonteLic() {
     const pncp = R.verificacoes && R.verificacoes.pncp;
-    return `Fonte: PNCP — Portal Nacional de Contratações Públicas (licitações, vencedores e contratos), coletado em ${dataHora(LIC.coletado)}; ` +
-      `empenhos: Listagem de Empenhos da Prefeitura.` + (pncp && pncp.situacao === "erro" ? " A última verificação do PNCP falhou; os dados são da coleta anterior." : "");
+    return `De onde veio: site de compras do governo federal (PNCP) e lista de empenhos da Prefeitura. Copiado em ${soDia(LIC.coletado)}.` +
+      (pncp && pncp.situacao === "erro" ? " Na última tentativa o site do governo não respondeu. Os dados são da vez anterior." : "");
   }
 
   function buscarEmpresa(nome) {
@@ -1151,7 +1223,7 @@
     const temEmp = lista.some((x) => x.empenhos.length);
     $("lic-info").textContent = porEmpresa
       ? `${fmtQtd(lista.length)} ${lista.length === 1 ? "empresa ou pessoa" : "empresas e pessoas"}` + (st.busca ? ` com "${st.busca}"` : "") + "."
-      : `${fmtQtd(lista.length)} licitaç${lista.length === 1 ? "ão" : "ões"}` + (st.busca ? ` com "${st.busca}"` : "") + ".";
+      : `${fmtQtd(lista.length)} ${lista.length === 1 ? "compra" : "compras"}` + (st.busca ? ` com "${st.busca}"` : "") + ".";
     // Cartões coloridos com os totais do que está na lista (com um resultado só, repetiriam a ficha: somem)
     $("lic-totais").hidden = lista.length < 2;
     const nEmpresas = porEmpresa ? lista.length : new Set(lista.flatMap((L) => [...L.venc.keys()])).size;
@@ -1159,27 +1231,27 @@
     const nContratos = new Set(lista.flatMap((x) => x.contratos)).size;
     const nEmpenhos = new Set(lista.flatMap((x) => x.empenhos.map((v) => chaveEmp(v[0], v[1])))).size;
     const miniNumeros = el("div", { class: "mini-numeros" }, ...[
-      [nEmpresas, nEmpresas === 1 ? "empresa ou pessoa" : "empresas e pessoas"], [nLicitacoes, nLicitacoes === 1 ? "licitação ganha" : "licitações ganhas"],
-      [nContratos, nContratos === 1 ? "contrato" : "contratos"], [nEmpenhos, nEmpenhos === 1 ? "empenho ligado" : "empenhos ligados"],
+      [nEmpresas, nEmpresas === 1 ? "empresa ou pessoa" : "empresas e pessoas"], [nLicitacoes, nLicitacoes === 1 ? "compra" : "compras"],
+      [nContratos, nContratos === 1 ? "contrato" : "contratos"], [nEmpenhos, nEmpenhos === 1 ? "reserva" : "reservas"],
     ].map(([n, r]) => el("div", {}, el("strong", { texto: fmtQtd(n) }), r)));
     $("lic-totais").replaceChildren(
-      cartao({ titulo: "Ganho em licitações", valor: soma("ganho"), cor: CORES.recebido, ic: "trofeu", destaque: true, extra: miniNumeros,
-        texto: "Soma dos itens que empresas e pessoas ganharam, pelos resultados publicados no PNCP." }),
-      cartao({ titulo: "Contratado", valor: soma("contratado"), cor: CORES.contratado, ic: "contrato", texto: "Valor dos contratos assinados (PNCP)." }),
-      cartao({ titulo: "Empenhado (ligado)", valor: temEmp ? soma("e") : ND, cor: CORES.empenhado, ic: "empenho", texto: "Empenhos que citam a licitação ou o contrato." }),
-      cartao({ titulo: "Liquidado (ligado)", valor: temEmp ? soma("l") : ND, cor: CORES.liquidado, ic: "conferido", texto: "Serviço ou entrega conferidos." }),
-      cartao({ titulo: "Pago (ligado)", valor: temEmp ? soma("p") : ND, cor: CORES.pago, ic: "saida", texto: "Saiu da conta da Prefeitura nesses empenhos." }),
+      cartao({ titulo: "Valor ganho nas compras", valor: soma("ganho"), cor: CORES.recebido, ic: "trofeu", destaque: true, extra: miniNumeros,
+        texto: "Soma do que empresas e pessoas ganharam o direito de vender. Não quer dizer que já foi pago." }),
+      cartao({ titulo: "Em contratos", valor: soma("contratado"), cor: CORES.contratado, ic: "contrato", texto: "Soma dos contratos assinados." }),
+      cartao({ titulo: "Reservado (empenhado)", valor: temEmp ? soma("e") : ND, cor: CORES.empenhado, ic: "empenho", texto: "Só os gastos em que deu para achar a compra." }),
+      cartao({ titulo: "Conferido (liquidado)", valor: temEmp ? soma("l") : ND, cor: CORES.liquidado, ic: "conferido", texto: "A Prefeitura conferiu que recebeu." }),
+      cartao({ titulo: "Pago", valor: temEmp ? soma("p") : ND, cor: CORES.pago, ic: "saida", texto: "Dinheiro que já saiu da conta da Prefeitura." }),
     );
     const mostrar = lista.slice(0, (st.pagina + 1) * POR_PAGINA_LIC);
     const vazio = [];
     if (!lista.length) {
-      let msg = "Nenhum resultado para a busca e os filtros escolhidos.";
+      let msg = "Não achamos nada com essa busca. Tente outra palavra ou limpe os filtros.";
       if (soNumero) {
         const [n, a] = st.busca.replace(/\s/g, "").split("/");
         const achados = EMP.linhas.filter((x) => +x[2] === +n && (!a || String(x[0]) === a));
         if (achados.length) {
-          msg = `O empenho nº ${achados.map((x) => `${x[2]}/${x[0]}`).join(", ")} existe, mas o texto dele não cita licitação nem contrato encontrado no PNCP: não dá para saber quem recebeu. ` +
-            `Histórico: "${achados[0][9]}".`;
+          msg = `O empenho nº ${achados.map((x) => `${x[2]}/${x[0]}`).join(", ")} existe, mas o texto dele não cita uma compra ou contrato que a gente achou. Por isso, não dá para saber quem recebeu. ` +
+            `O texto diz: "${achados[0][9]}".`;
         }
       }
       vazio.push(el("p", { class: "vazio", texto: msg }));
@@ -1187,31 +1259,31 @@
     $("lic-lista").replaceChildren(...vazio, ...mostrar.map((x) => (porEmpresa ? fichaEmpresa(x) : fichaLicitacao(x))));
     const restam = lista.length - mostrar.length;
     if (restam > 0) {
-      const mais = el("button", { type: "button", class: "botao-mais", texto: `Mostrar mais (${fmtQtd(restam)} restantes)` });
+      const mais = el("button", { type: "button", class: "botao-mais", texto: `Mostrar mais (faltam ${fmtQtd(restam)})` });
       mais.addEventListener("click", () => { st.pagina++; desenharLic(); });
       $("lic-paginacao").replaceChildren(mais);
     } else $("lic-paginacao").replaceChildren();
-    $("lic-nota").textContent = "Como ligamos pagamentos a empresas: os relatórios da Prefeitura não trazem o nome de quem recebeu (credor). " +
-      "Um empenho só é ligado a uma empresa quando o texto dele cita o número do contrato (\"ligação certa\") ou de uma licitação com um único vencedor (\"ligação provável\"). " +
-      "Sem essa citação, o valor pago aparece como \"não disponível\" — nunca estimamos. A lista de empenhos de 2025 não foi publicada; por isso só há valores pagos ligados para 2026. " +
-      "Liquidado e pago são a situação na data do relatório do mês em que o empenho foi feito." + (st.orgao ? " O filtro de órgão vale só para os empenhos: licitações e contratos não informam o órgão." : "");
+    $("lic-nota").textContent = "A Prefeitura não informa quem recebeu cada pagamento. Só dá para saber quando o texto do gasto cita o número do contrato ou da compra. " +
+      "Certeza alta: o texto cita o contrato da empresa. Certeza média: o texto cita uma compra que só teve um ganhador. " +
+      "Quando não dá para saber, escrevemos \"não disponível\". Os pagamentos ligados a empresas são só de 2026, porque a lista de 2025 não foi publicada." +
+      (st.orgao ? " O filtro de secretaria só vale para os pagamentos. As compras e os contratos não dizem a secretaria." : "");
     $("lic-fonte").textContent = fonteLic();
     const nFiltros = ["tipo", "modalidade", "ano", "orgao"].filter((k) => st[k]).length;
     $("lic-n-filtros").hidden = !nFiltros;
     $("lic-n-filtros").textContent = nFiltros ? String(nFiltros) : "";
     // Planilha
-    const fonteCSV = { texto: "PNCP + Listagem de Empenhos (Prefeitura)", url: "https://pncp.gov.br", coleta: LIC.coletado };
+    const fonteCSV = { texto: "Site de compras do governo federal (PNCP) e lista de empenhos da Prefeitura", url: "https://pncp.gov.br", coleta: LIC.coletado };
     ultimaTabelaLic = porEmpresa
-      ? { cols: [{ t: "Nome", k: "nome" }, { t: "Tipo", k: "tipo" }, { t: "CNPJ / CPF", k: "doc" }, { t: "Licitações ganhas", k: "nl", num: true, qtd: true },
-          { t: "Valor ganho", k: "ganho", num: true }, { t: "Contratos", k: "nc", num: true, qtd: true }, { t: "Contratado", k: "contratado", num: true },
-          { t: "Empenhos ligados", k: "ne", num: true, qtd: true }, { t: "Empenhado", k: "e", num: true }, { t: "Liquidado", k: "l", num: true }, { t: "Pago", k: "p", num: true }, { t: "Fonte", k: "fonte", doc: true }],
+      ? { cols: [{ t: "Nome", k: "nome" }, { t: "Tipo", k: "tipo" }, { t: "CNPJ / CPF", k: "doc" }, { t: "Compras que ganhou", k: "nl", num: true, qtd: true },
+          { t: "Valor ganho", k: "ganho", num: true }, { t: "Contratos", k: "nc", num: true, qtd: true }, { t: "Valor em contratos", k: "contratado", num: true },
+          { t: "Quantas reservas (empenhos)", k: "ne", num: true, qtd: true }, { t: "Reservado (empenhado)", k: "e", num: true }, { t: "Conferido (liquidado)", k: "l", num: true }, { t: "Pago", k: "p", num: true }, { t: "De onde veio", k: "fonte", doc: true }],
         linhas: lista.map((E) => { const f = LIC.fornecedores[E.fi]; const t = E.empenhos.length > 0; return {
           nome: f[1], tipo: NOME_PESSOA[f[2]] || f[2], doc: f[0], nl: E.lics.size, ganho: E.ganho, nc: E.contratos.length, contratado: E.contratado,
           ne: E.empenhos.length, e: t ? E.e : null, l: t ? E.l : null, p: t ? E.p : null, fonte: fonteCSV }; }),
         arquivo: "eirunepe-licitacoes-por-empresa.csv" }
-      : { cols: [{ t: "Licitação", k: "nome" }, { t: "Objeto", k: "obj" }, { t: "Publicada", k: "pub" }, { t: "Situação", k: "sit" },
-          { t: "Vencedores", k: "nv", num: true, qtd: true }, { t: "Valor ganho", k: "ganho", num: true }, { t: "Contratado", k: "contratado", num: true },
-          { t: "Empenhado", k: "e", num: true }, { t: "Liquidado", k: "l", num: true }, { t: "Pago", k: "p", num: true }, { t: "Fonte", k: "fonte", doc: true }],
+      : { cols: [{ t: "Compra", k: "nome" }, { t: "O que é", k: "obj" }, { t: "Publicada em", k: "pub" }, { t: "Situação", k: "sit" },
+          { t: "Ganhadores", k: "nv", num: true, qtd: true }, { t: "Valor ganho", k: "ganho", num: true }, { t: "Valor em contratos", k: "contratado", num: true },
+          { t: "Reservado (empenhado)", k: "e", num: true }, { t: "Conferido (liquidado)", k: "l", num: true }, { t: "Pago", k: "p", num: true }, { t: "De onde veio", k: "fonte", doc: true }],
         linhas: lista.map((L) => { const l = LIC.licitacoes[L.li]; const t = L.empenhos.length > 0; return {
           nome: nomeLicitacao(l), obj: l[4], pub: dataBR(l[6]), sit: l[5], nv: L.venc.size, ganho: L.ganho, contratado: L.contratado,
           e: t ? L.e : null, l: t ? L.l : null, p: t ? L.p : null, fonte: { texto: "PNCP", url: l[9], coleta: LIC.coletado } }; }),
@@ -1239,7 +1311,7 @@
     });
   }
 
-  // ---------------- As 4 partes do painel: Folha | Gastos | Licitações | Sobre ----------------
+  // ---------------- As 4 partes do painel: Salários (folha) | Gastos | Compras (licitacoes) | Sobre ----------------
   const PAGINAS = ["folha", "gastos", "licitacoes", "sobre"];
   const SECOES_GASTOS = ["gastos", "resumo", "graficos", "detalhes"];
   let paginaAtual = null;
@@ -1272,9 +1344,9 @@
     const menor = CF.filter((c) => c.bruto_lista < c.bruto_declarado);
     if (!menor.length) return null;
     const faltam = CF.filter((c) => c.quantidade_lista < c.quantidade_declarada);
-    return `Folha de pagamento: em ${menor.length} de ${CF.length} folhas publicadas, a soma da lista de nomes é menor que o total impresso no mesmo documento` +
-      (faltam.length ? ` (em ${faltam.length} delas, a lista tem menos vínculos do que o documento diz ter)` : "") +
-      ". Mostramos os dois números; veja \"Conferência dos números\".";
+    return `Salários: em ${menor.length} das ${CF.length} folhas publicadas, a soma da lista de nomes é menor que o total escrito no mesmo documento` +
+      (faltam.length ? `. Em ${faltam.length} delas, faltam nomes na lista` : "") +
+      ". Mostramos os dois números em \"Como conferimos as contas\".";
   }
   const verifPref = () => (R.verificacoes && R.verificacoes.prefeitura && R.verificacoes.prefeitura.fim) || R.gerado_em;
   function desenharFixos() {
@@ -1283,60 +1355,61 @@
     const pubUltimo = docs.filter((d) => d.tipo_doc !== "rreo" && chave(d.ano, d.mes) === ultimo).map((d) => d.publicado).filter(Boolean).sort().pop();
     const anoU = +ultimo.slice(0, 4), mesU = +ultimo.slice(5);
     const faltam = [];
-    for (let m = mesU + 1; m <= 12; m++) faltam.push(MESES[m - 1]);
+    for (let m = mesU + 1; m <= 12; m++) faltam.push(MESES_LONGOS[m - 1]);
     const emp2025 = R.meses.empenhos.some((k) => k.startsWith("2025"));
     const lacunas = [
-      "Credor (nome de quem recebeu cada pagamento): não aparece em nenhum relatório mensal da Prefeitura, e as listas \"Despesas Pagas\" e \"Pagamentos\" do portal oficial estão vazias (verificado em 06/12/2026). Na parte \"Licitações e empresas\", um pagamento só é ligado a uma empresa quando o texto do empenho cita o contrato ou a licitação dela; nos demais casos, \"não disponível\".",
-      "Licitações e empresas: valores pagos por empresa só existem para 2026 (a lista de empenhos de 2025 não foi publicada). Licitações que o PNCP mostra sem vencedor (ainda em andamento, revogadas ou sem resultado publicado) aparecem sem valor ganho.",
-      "Licitações e empresas: extratos do Diário Oficial dos Municípios (AAM) e os PDFs de \"Termos de Contrato\" do portal da Prefeitura ainda não foram lidos nesta prévia; usamos os dados estruturados do PNCP, que trazem o nome e o CNPJ/CPF de quem ganhou.",
-      ...(emp2025 ? [] : ["Lista de empenhos de 2025 (gasto a gasto): a Prefeitura não publicou no portal (verificado em 06/12/2026). Para 2025, as despesas aparecem pelo Balancete da Despesa, por órgão e ação."]),
-      faltam.length ? `Meses de ${faltam.join(", ")}/${anoU}: ainda não publicados pela Prefeitura. Os dados mais recentes são de ${MESES_LONGOS[mesU - 1]}/${anoU}${pubUltimo ? `, publicados no portal em ${dataBR(pubUltimo)}` : ""}.` : null,
-      "Datas dos empenhos de janeiro/2026: aparecem como \"########\" no próprio PDF oficial — ficam \"não disponível\".",
-      "Agosto/2026: a Prefeitura publicou só o PDF; usamos a conversão em texto feita pelo próprio portal, conferida pelos totais. Na lista de empenhos de agosto o total da coluna \"empenhado\" está ilegível (\"###########\"); cada empenho foi conferido pela regra empenhado = liquidado + a liquidar = pago + a pagar. O texto do histórico pode estar cortado.",
-      "Pagamentos de despesas de anos anteriores (restos a pagar) não fazem parte destes relatórios mensais.",
-      "Câmara Municipal: não está nos balancetes da Prefeitura.",
-      ...(R.folha_meses && R.folha_meses.nao_publicados.length ? [`Folha de pagamento de ${R.folha_meses.nao_publicados.map(([a, m]) => `${MESES_LONGOS[m - 1]}/${a}`).join(", ")}: não publicada no portal da Prefeitura (verificado em ${dataBR(verifPref())}).`] : []),
-      "Folha de pagamento: o documento da Prefeitura não traz a secretaria (lotação) nem o CPF de cada pessoa — por isso não dá para separar a folha por secretaria nem saber com certeza se dois nomes iguais são a mesma pessoa.",
+      "Quem recebeu cada pagamento: a Prefeitura não informa. As páginas \"Despesas Pagas\" e \"Pagamentos\" do site oficial estavam vazias em 06/12/2026.",
+      "Pagamentos de 2025 por empresa: não disponível, porque a lista de gastos de 2025 não foi publicada.",
+      "Diário Oficial e contratos em PDF: ainda não lemos. Os nomes dos ganhadores vêm do site de compras do governo federal (PNCP).",
+      ...(emp2025 ? [] : ["Lista de cada gasto de 2025: a Prefeitura não publicou (conferido em 27/12/2026). Para 2025, mostramos só o total por secretaria e por programa."]),
+      faltam.length ? `Gastos e dinheiro que entrou em ${faltam.join(", ").replace(/, ([^,]*)$/, " e $1")} de ${anoU}: a Prefeitura ainda não publicou. O último mês publicado é ${MESES_LONGOS[mesU - 1]} de ${anoU}${pubUltimo ? `, que saiu em ${dataBR(pubUltimo)}` : ""}.` : null,
+      "Dia de cada gasto de janeiro de 2026: não dá para ler no documento da Prefeitura. Escrevemos \"não disponível\".",
+      "Agosto de 2026: a Prefeitura publicou só em PDF. Parte dos textos pode estar cortada. Conferimos os valores de outra forma e eles batem.",
+      "Contas de anos anteriores pagas agora (chamadas de \"restos a pagar\"): não aparecem nestes documentos.",
+      "Câmara de Vereadores: os gastos dela não estão nos documentos da Prefeitura.",
+      ...(R.folha_meses && R.folha_meses.nao_publicados.length ? [`Salários de ${R.folha_meses.nao_publicados.map(([a, m]) => `${MESES_LONGOS[m - 1]} de ${a}`).join(", ")}: a Prefeitura não publicou (conferido em ${soDia(verifPref())}).`] : []),
+      "Salários por secretaria: não disponível. O documento não diz onde cada pessoa trabalha. Também não dá para ter certeza se dois nomes iguais são a mesma pessoa.",
       textoDiferencaFolha(),
     ].filter(Boolean);
     $("lacunas").replaceChildren(...lacunas.map((t) => el("li", { texto: t })));
-    $("n-lacunas").textContent = `${lacunas.length} pontos — mostramos "não disponível", nunca estimamos.`;
+    $("n-lacunas").textContent = `${lacunas.length} coisas que ainda faltam. Nunca inventamos número.`;
 
     // Conferências
     const C = R.conferencias;
     const iguais = C.receita_lista_x_balancete.filter((c) => c.diferenca === 0).length;
-    const tab1 = tabelaSimples(["Mês", "Lista de receitas (dia a dia)", "Balancete da Receita", "Diferença"],
+    const tab1 = tabelaSimples(["Mês", "Soma da lista do dia a dia", "Total do mês", "Diferença"],
       C.receita_lista_x_balancete.map((c) => [rotuloMes(c.ano, c.mes), fmt(c.lista), fmt(c.balancete), selo(c.diferenca)]));
-    const medidas = { receita: "Receita realizada", empenhado: "Empenhado", liquidado: "Liquidado", pago: "Pago" };
-    const tab2 = tabelaSimples(["Até o fim do", "Medida", "Prefeitura (balancete)", "Tesouro (SICONFI)", "Diferença"],
-      C.siconfi_x_balancetes.map((c) => [`${c.bimestre}º bim./${c.ano}`, medidas[c.medida], fmt(c.prefeitura), fmt(c.tesouro), selo(c.diferenca)]));
+    const medidas = { receita: "Entrou", empenhado: "Reservado", liquidado: "Conferido", pago: "Pago" };
+    const tab2 = tabelaSimples(["Do começo do ano até", "O que é", "Prefeitura", "Governo federal", "Diferença"],
+      C.siconfi_x_balancetes.map((c) => [`${MESES_LONGOS[c.bimestre * 2 - 1]}/${c.ano}`, medidas[c.medida], fmt(c.prefeitura), fmt(c.tesouro), selo(c.diferenca)]));
     const inconsist = C.mes_x_acumulado.filter((c) => c.diferenca !== 0);
-    const nomesMed = { receita: "receita", empenhado: "empenhado", liquidado: "liquidado", pago: "pago" };
+    const nomesMed = { receita: "dinheiro que entrou", empenhado: "valor reservado", liquidado: "valor conferido", pago: "valor pago" };
     const nRelatorios = docs.filter((d) => d.tipo_doc !== "rreo").length;
     const naoFecham = docs.filter((d) => d.tipo_doc !== "rreo" && d.conferido === 0);
     const CF = C.folha_lista_x_total || [];
     const folhaDif = CF.filter((c) => c.quantidade_declarada !== c.quantidade_lista || c.bruto_declarado !== c.bruto_lista || c.liquido_declarado !== c.liquido_lista);
-    const tabFolha = tabelaSimples(["Folha", "Vínculos no documento", "Vínculos na lista", "Bruto no documento", "Bruto da lista", "Diferença (bruto)"],
+    const tabFolha = tabelaSimples(["Mês", "Nomes, segundo o total", "Nomes na lista", "Valor, segundo o total", "Soma da lista", "Diferença"],
       CF.map((c) => [nomePub([c.ano, c.mes, c.tipo], false), fmtQtd(c.quantidade_declarada), fmtQtd(c.quantidade_lista),
         fmt(c.bruto_declarado), fmt(c.bruto_lista), selo(c.bruto_declarado - c.bruto_lista)]));
     $("conferencias").replaceChildren(
       naoFecham.length
-        ? el("p", {}, el("span", { class: "selo ok", texto: "OK" }), ` ${nRelatorios - naoFecham.length} de ${nRelatorios} relatórios da Prefeitura conferem com o total escrito no próprio arquivo. ` +
-          `Nos outros ${naoFecham.length} (folhas de pagamento), a lista publicada não fecha com o total impresso no mesmo documento: lemos cada folha duas vezes, em cópias diferentes (planilha e texto ou PDF), e as duas leituras dão o mesmo resultado. A diferença está no documento, e não foi corrigida.`)
-        : el("p", {}, el("span", { class: "selo ok", texto: "OK" }), ` Todos os ${nRelatorios} relatórios da Prefeitura usados no painel conferem com o total escrito no próprio arquivo.`),
-      el("details", { class: "caixa" }, el("summary", { texto: `Receita: lista dia a dia × balancete — ${iguais} de ${C.receita_lista_x_balancete.length} meses iguais` }), el("div", { class: "rolagem" }, tab1)),
-      el("details", { class: "caixa" }, el("summary", { texto: "Prefeitura × Tesouro Nacional (SICONFI), acumulado do ano" }),
-        el("p", { class: "pequeno", texto: "O relatório do Tesouro (RREO) é entregue pelo município a cada dois meses. Diferenças nas despesas podem ter vários motivos (por exemplo, o relatório do Tesouro é do município todo e pode incluir a Câmara Municipal, que não está nos balancetes da Prefeitura). Não corrigimos nenhum valor." }),
+        ? el("p", {}, el("span", { class: "selo ok", texto: "Conferido" }), ` ${nRelatorios - naoFecham.length} de ${nRelatorios} documentos da Prefeitura batem com o total escrito neles. ` +
+          `Em ${naoFecham.length} folhas de salários, a lista de nomes não bate com o total do mesmo documento. Lemos cada uma duas vezes e deu o mesmo resultado. A diferença já está no documento da Prefeitura. Não mudamos nenhum número.`)
+        : el("p", {}, el("span", { class: "selo ok", texto: "Conferido" }), ` Todos os ${nRelatorios} documentos da Prefeitura batem com o total escrito neles.`),
+      el("details", { class: "caixa" }, el("summary", { texto: `Dinheiro que entrou: ${iguais} de ${C.receita_lista_x_balancete.length} meses batem` }),
+        el("p", { class: "pequeno", texto: "Somamos a lista do dia a dia e comparamos com o total do mês, que está em outro documento." }), el("div", { class: "rolagem" }, tab1)),
+      el("details", { class: "caixa" }, el("summary", { texto: "Prefeitura comparada com o governo federal" }),
+        el("p", { class: "pequeno", texto: "A cada dois meses, a cidade manda um relatório para o Tesouro Nacional. Comparamos os dois. Pode haver diferença por vários motivos. Por exemplo: o relatório federal é da cidade toda e pode incluir a Câmara de Vereadores. Não mudamos nenhum número." }),
         el("div", { class: "rolagem" }, tab2)),
-      el("details", { class: "caixa", open: "" }, el("summary", { texto: `Dados inconsistentes na própria fonte: ${inconsist.length}` }),
+      el("details", { class: "caixa", open: "" }, el("summary", { texto: `Contas que não batem nos documentos de gastos: ${inconsist.length}` }),
         inconsist.length ? el("ul", { class: "lista" }, ...inconsist.map((c) => el("li", {
-          texto: `${c.ano}, ${nomesMed[c.medida]}: somando os valores "do mês" de cada balancete chega-se a ${fmt(c.soma_meses)}, mas o "acumulado no ano" publicado em ${MESES_LONGOS[c.ate_mes - 1]} é ${fmt(c.acumulado_publicado)} (diferença de ${fmt(c.diferenca)}, a partir de ${MESES_LONGOS[c.primeiro_mes_com_diferenca - 1]}). O painel usa os valores "do mês" como publicados.`,
+          texto: `${c.ano}, ${nomesMed[c.medida]}: somando mês a mês, dá ${fmt(c.soma_meses)}. Mas o total do ano que a Prefeitura escreveu em ${MESES_LONGOS[c.ate_mes - 1]} é ${fmt(c.acumulado_publicado)}. A diferença é de ${fmt(c.diferenca)} e começa em ${MESES_LONGOS[c.primeiro_mes_com_diferenca - 1]}. O site usa os valores de cada mês.`,
         }))) : el("p", { texto: "Nenhuma." })),
-      CF.length ? el("details", { class: "caixa" }, el("summary", { texto: `Folha de pagamento: total impresso × soma da lista — ${folhaDif.length} de ${CF.length} folhas com diferença` }),
-        el("p", { class: "pequeno", texto: "Cada folha traz, no fim, a quantidade de vínculos e os totais. Comparamos com a soma das linhas da lista publicada no mesmo documento. Onde a lista tem menos vínculos que o total, faltam pessoas na lista; o painel mostra o total impresso nos cartões e a lista como publicada." }),
+      CF.length ? el("details", { class: "caixa" }, el("summary", { texto: `Salários: ${folhaDif.length} de ${CF.length} folhas com diferença` }),
+        el("p", { class: "pequeno", texto: "Cada folha traz o total no fim. Somamos a lista de nomes e comparamos. Quando a lista tem menos nomes que o total, falta gente na lista publicada. Nos cartões, usamos o total escrito pela Prefeitura." }),
         el("div", { class: "rolagem" }, tabFolha)) : null,
     );
-    $("n-conferencia").textContent = `${nRelatorios} relatórios conferidos · ${inconsist.length + folhaDif.length} diferença(s) na própria fonte`;
+    $("n-conferencia").textContent = `${nRelatorios} documentos conferidos. Achamos ${inconsist.length + folhaDif.length} diferenças que já estavam neles.`;
 
     // Fontes
     const porTipo = {};
@@ -1344,72 +1417,122 @@
     const blocos = Object.entries(porTipo).map(([tipo, lista]) => {
       lista.sort((a, b) => a.ano * 100 + a.mes - (b.ano * 100 + b.mes));
       const itens = lista.map((d) => {
-        const lido = d.tipo_doc === "rreo" ? "dados da API (JSON)" : d.formato === "pdf" ? "lido do PDF original" :
-          d.formato === "xlsx" ? "lido da planilha (XLSX) original" :
-          d.origem === "original" ? "lido do TXT original" : "lido do TXT convertido pelo portal (só havia PDF)";
+        const lido = d.tipo_doc === "rreo" ? "dados do governo federal" : d.formato === "pdf" ? "lido do PDF" :
+          d.formato === "xlsx" ? "lido da planilha" : d.origem === "original" ? "lido do arquivo de texto" : "lido do PDF, já em texto no site da Prefeitura";
         const sha = (d.pdf_original && d.pdf_original.sha256) || d.sha256;
         return el("li", {},
-          `${d.descricao || tipo} — ${lido}. `,
+          `${d.descricao || tipo} (${lido}). `,
           d.publicado ? `Publicado em ${dataBR(d.publicado)}. ` : "",
-          `Coletado em ${dataHora(d.coletado)}. Cópia guardada (SHA-256 ${sha.slice(0, 16)}…). `,
-          el("a", { href: d.pagina, target: "_blank", rel: "noopener", texto: "Ver na fonte" }));
+          `Copiado em ${dataHora(d.coletado)}. Código da cópia: ${sha.slice(0, 16)}. `,
+          el("a", { href: d.pagina, target: "_blank", rel: "noopener", texto: "Ver o documento" }));
       });
       return el("details", { class: "caixa" }, el("summary", { texto: `${tipo} (${lista.length})` }), el("ul", { class: "lista pequeno" }, ...itens));
     });
     const verif = R.verificacoes || {};
     $("fontes").replaceChildren(
-      el("p", { class: "pequeno", texto: `Última verificação — Prefeitura: ${dataHora(verif.prefeitura && verif.prefeitura.fim)}; Tesouro (SICONFI): ${dataHora(verif.siconfi && verif.siconfi.fim)}; PNCP: ${dataHora(verif.pncp && verif.pncp.fim)}.` }),
+      el("p", { class: "pequeno", texto: `Última vez que olhamos: Prefeitura em ${soDia(verif.prefeitura && verif.prefeitura.fim)}; Tesouro Nacional em ${soDia(verif.siconfi && verif.siconfi.fim)}; site de compras do governo federal (PNCP) em ${soDia(verif.pncp && verif.pncp.fim)}.` }),
       ...blocos,
-      el("p", { class: "pequeno", texto: "Os links de arquivo do portal da Prefeitura expiram em 1 hora; por isso o link leva à página do portal onde o documento está listado. As cópias guardadas ficarão disponíveis para download numa próxima etapa." }));
-    $("n-fontes").textContent = `${docs.length} documentos oficiais · coleta de ${dataHora(verif.prefeitura && verif.prefeitura.fim, true)}`;
+      el("p", { class: "pequeno", texto: "O link abre a página do site da Prefeitura onde está o documento. O \"código da cópia\" serve para provar que o arquivo guardado não foi mudado." }));
+    $("n-fontes").textContent = `${docs.length} documentos oficiais. Última busca em ${soDia(verif.prefeitura && verif.prefeitura.fim)}.`;
 
     // Método
     const metodo = [
-      "Recebido = \"arrecadação no mês\" do Balancete da Receita, somando todos os códigos de receita e descontando as deduções para o FUNDEB (como a própria Prefeitura faz no total do balancete).",
-      "Empenhado, liquidado e pago = valores \"no mês\" do Balancete da Despesa, somados para os meses escolhidos.",
-      "Tipo de gasto: pela natureza da despesa (3.1 = pessoal e encargos; 3.3 = custeio e serviços; 4.4 = investimentos; 3.2 e 4.6 = dívida).",
-      "Área: pela função de governo do código da ação (10 = Saúde, 12 = Educação, 08 = Assistência Social…), conforme a Portaria nº 42/1999.",
-      "De onde veio o dinheiro: pelo código oficial da natureza da receita (ex.: 1711.51 = FPM; 1721.50 = ICMS; 1751 = FUNDEB; 1713 = SUS).",
-      "Códigos 9999 da lista de receitas são retenções e consignações (dinheiro de terceiros): aparecem nos registros, mas não entram no total recebido.",
-      "Valores em \"milhões\" nos cartões e nas frases são arredondados para leitura; o valor exato aparece logo abaixo e nos registros.",
-      "Folha de pagamento: \"Relação Nominal\" mensal publicada pela Prefeitura (Recursos Humanos → Folha de Pagamento). Lida da planilha original; em outubro/2026 só havia PDF, e usamos o texto convertido pelo próprio portal. Cada folha é conferida com outra cópia do mesmo documento (texto ou PDF).",
-      "Folha: vínculos = linhas da folha (quem tem dois cargos aparece duas vezes). Descontos = bruto − líquido. Os cartões usam os totais impressos no documento; gráficos, faixas e lista usam as linhas publicadas.",
-      "Folha: não mostramos a data de admissão nem nenhum outro dado pessoal além do que a Prefeitura já publica (nome, cargo, vínculo, carga horária e valores). O documento não traz CPF.",
-      "Licitações e empresas: licitações, itens ganhos (resultado de cada item) e contratos vêm da API pública do PNCP. Pessoa física ou jurídica pelo documento: 14 dígitos = CNPJ (mostrado completo, é público); 11 dígitos = CPF (mostrado mascarado, ***.123.456-**).",
-      "Ligação empenho → empresa: lemos o histórico de cada empenho e procuramos citações como \"TC Nº046/2026\" (contrato), \"PE Nº039/2025\" (pregão), \"DL\" (dispensa), \"INEX\" (inexigibilidade) e \"CONCORRÊNCIA\". Ligação certa = o número do contrato citado existe no PNCP; ligação provável = a licitação citada existe no PNCP e teve um único vencedor. Se a licitação teve vários vencedores, o empenho fica ligado só à licitação (empresa não identificada).",
-      "Valor ganho = soma do valor homologado dos itens que a empresa ganhou. Contratado = valor global dos contratos publicados no PNCP. Empenhado, liquidado e pago = soma dos empenhos ligados.",
-      "Nenhum valor é estimado. Se a fonte não traz a informação, aparece \"não disponível\".",
+      "Entrou: é o dinheiro que a Prefeitura recebeu no mês. Já tiramos a parte que vai para o fundo da educação (FUNDEB), como a própria Prefeitura faz.",
+      "Reservado, conferido e pago: são os valores de cada mês no documento de gastos (balancete). Somamos os meses que você escolheu.",
+      "Com o que foi gasto, em qual área e de onde veio o dinheiro: usamos os códigos oficiais que estão nos documentos. Só trocamos os nomes difíceis por nomes simples.",
+      "Dinheiro de outras pessoas que só passa pela Prefeitura aparece na lista, mas não entra na soma. Um exemplo é o desconto do empréstimo de um servidor.",
+      "Valores grandes aparecem arredondados, como \"R$ 9,8 milhões\". O valor exato está logo abaixo ou na lista.",
+      "Salários: vêm da folha que a Prefeitura publica todo mês, com nome e cargo. Quem tem dois cargos aparece duas vezes.",
+      "Descontos: é o valor antes dos descontos menos o valor que a pessoa recebeu.",
+      "Nos cartões de salários, usamos o total escrito no documento. Nos gráficos e na lista, usamos os nomes publicados.",
+      "Não mostramos CPF nem a data em que a pessoa entrou no trabalho.",
+      "Compras, ganhadores e contratos: vêm do site de compras do governo federal (PNCP). O CNPJ da empresa aparece completo. O CPF da pessoa aparece com partes escondidas.",
+      "Para saber quanto uma empresa recebeu, procuramos no texto de cada gasto o número do contrato ou da compra. Se a compra teve vários ganhadores, não dá para saber quem recebeu.",
+      "Valor ganho: soma do que a empresa venceu na disputa. Em contratos: soma dos contratos assinados. Um não é a continuação exata do outro, por isso não somamos os dois.",
+      "Nenhum valor é chute. Se a Prefeitura não informou, escrevemos \"não disponível\".",
     ];
     $("metodo").replaceChildren(...metodo.map((t) => el("li", { texto: t })));
 
     // Cabeçalho e rodapé
     const folhasPub = (R.folha_meses && R.folha_meses.publicados) || [];
     const ultFolha = folhasPub.filter((x) => x[2] === "mensal").pop();
-    $("info-coleta").textContent = (ultFolha ? `Folha até ${MESES_LONGOS[ultFolha[1] - 1]}/${ultFolha[0]} · ` : "") +
-      `gastos até ${MESES_LONGOS[mesU - 1]}/${anoU} · coletado em ${dataHora(verif.prefeitura && verif.prefeitura.fim, true)}`;
-    $("rodape-gerado").textContent = `Painel gerado em ${dataHora(R.gerado_em)}.`;
+    $("info-coleta").textContent = (ultFolha ? `Salários até ${MESES_LONGOS[ultFolha[1] - 1]} de ${ultFolha[0]} · ` : "") +
+      `gastos até ${MESES_LONGOS[mesU - 1]} de ${anoU} · copiado em ${soDia(verif.prefeitura && verif.prefeitura.fim)}`;
+    $("rodape-gerado").textContent = `Site atualizado em ${soDia(R.gerado_em)}.`;
     $("link-oficial").href = R.portal_oficial;
   }
+  // ---------------- O que há de novo ----------------
+  // Nomes simples para os assuntos publicados (os que não estão aqui aparecem como a Prefeitura escreveu)
+  const ASSUNTOS = {
+    "Construção de Estrutura para Caixa D'Água do Hospital": "Obra da caixa d'água do hospital",
+    "Construção da Feira Municipal": "Obra da feira municipal",
+    "Obras e Serviços de Engenharia para Ampliação de Centro CRAS": "Obra para aumentar o CRAS (centro de assistência social)",
+    "Obras e Serviços de Engenharia para Adequação de Vias Urbanas": "Obra nas ruas da cidade",
+    "Obras e Serviços de Engenharia em Estrada Vicinal": "Obra em estrada rural",
+    "Gêneros Alimentícios": "Compra de alimentos", "Fretamento de Aeronave": "Aluguel de avião (táxi aéreo)",
+    "Aerolevantamento Fotogramétrico": "Fotos aéreas para fazer mapas", "Troca de Cobertura de Ubs": "Troca do telhado de posto de saúde (UBS)",
+    "Combustíveis e Derivados": "Combustível", "Locação de Embarcação": "Aluguel de barco", "Locação de Embarcação para Alunos": "Aluguel de barco para alunos",
+    "Locação de Imóvel Urbano": "Aluguel de imóvel na cidade", "Licença de Uso de Sistema": "Uso de programa de computador",
+    "Serviços de Digitação e Apoio": "Serviços de digitação e apoio", "Serviços de Apoio e Consultoria": "Serviços de apoio e consultoria",
+    "Serviços de Apoio Administrativo": "Serviços de apoio de escritório", "Material Esportivo": "Material esportivo",
+  };
+  const assunto = (a) => ASSUNTOS[a] || a;
+  function desenharNovidades() {
+    const N = R.novidades;
+    if (!N) return;   // sem lista de novidades, o quadro continua escondido
+    const novos = N.editais.filter((e) => e.primeira > N.desde), denovo = N.editais.filter((e) => e.primeira <= N.desde);
+    const saiu = Object.values(R.documentos).filter((d) => d.tipo_doc !== "rreo" && d.publicado && d.publicado.slice(0, 10) > N.desde);
+    const folhas = saiu.filter((d) => d.tipo_doc.startsWith("folha"));
+    const ultimo = R.meses.despesa[R.meses.despesa.length - 1];
+    const abre = (url, texto) => el("a", { href: url, target: "_blank", rel: "noopener", texto });
+    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    $("novidades-data").textContent = `Olhamos o site da Prefeitura em ${soDia(N.verificado_em)}. Isto é o que saiu depois de ${dataBR(N.desde)}.`;
+    const frases = [
+      ...folhas.map((d) => `Saiu a lista de salários de ${MESES_LONGOS[d.mes - 1]} de ${d.ano}. Ela já está neste site.`),
+      N.editais.length ? `A Prefeitura abriu ${plural(novos.length, "compra nova", "compras novas")}${denovo.length ? ` e publicou de novo ${plural(denovo.length, "compra", "compras")} de novembro` : ""}.` : null,
+      N.contratos.length ? `Saíram ${plural(N.contratos.length, "documento de contrato", "documentos de contratos")}. Ainda não lemos os valores deles.` : null,
+      saiu.length === folhas.length ? `Gastos e dinheiro que entrou: nada de novo. A Prefeitura só publicou até ${MESES_LONGOS[+ultimo.slice(5) - 1]} de ${ultimo.slice(0, 4)}.` : null,
+    ].filter(Boolean);
+    $("novidades-lista").replaceChildren(...frases.map((f) => el("li", { texto: f })));
+    const item = (e) => el("li", {}, `${assunto(e.assunto)}. ${e.nome}, saiu em ${dataBR(e.ultima)}.`);
+    const lista = (titulo, itens) => (itens.length ? [el("h4", { texto: titulo }), el("ul", { class: "lista pequeno" }, ...itens)] : []);
+    $("novidades-detalhes").replaceChildren(
+      ...lista("Compras novas", novos.map(item)), ...lista("Compras publicadas de novo", denovo.map(item)),
+      ...lista("Contratos (publicados, ainda não lidos)", N.contratos.map((c) =>
+        el("li", {}, `${assunto(c.assunto)}. ${c.aditivo ? "Mudança no contrato" : "Contrato"} nº ${c.numero}, saiu em ${dataBR(c.publicado)}.`))),
+      el("p", { class: "pequeno" }, "De onde veio: site da Prefeitura. ",
+        ...(N.editais.length ? [abre(N.editais[0].pagina, "Ver as compras"), " · "] : []), abre(N.pagina_contratos, "Ver os contratos")));
+    $("novidades").hidden = false;
+    // Na parte "Compras": um cartão para cada compra nova, com o valor previsto quando ele foi publicado
+    $("editais-lista").replaceChildren(...N.editais.map((e) => el("li", {},
+      el("strong", { texto: assunto(e.assunto) }),
+      el("span", { class: "edital-nome", texto: `${e.nome} · saiu em ${dataBR(e.ultima)}` }),
+      el("span", {}, "Valor previsto: ", el("b", { class: e.previsto == null ? "nd" : "", texto: e.previsto == null ? ND : fmt(e.previsto) })),
+      el("span", {}, "Quem ganhou: ", el("b", { class: e.vencedores ? "" : "nd", texto: e.vencedores ? `${plural(e.vencedores, "ganhador", "ganhadores")} (veja na lista abaixo)` : ND })),
+      abre(e.url || e.pagina, "Ver o documento"))));
+    $("editais-novos").hidden = !N.editais.length;
+    $("editais-fonte").textContent = `De onde veio: site da Prefeitura e site de compras do governo federal (PNCP). Copiado em ${soDia(N.verificado_em)}.`;
+  }
+
   // Fontes do PNCP: um quadro com cada consulta guardada (data da coleta e código SHA-256)
   function desenharFontesPNCP() {
     const docs = LIC.docs || [];
-    const nomes = { pncp_editais: "Busca de licitações", pncp_contratos: "Contratos do mês", pncp_resultados: "Itens e vencedores", pncp_compra: "Dados da licitação" };
-    const itens = docs.map((d) => el("li", {}, `${d[1]} — ${nomes[d[0]] || d[0]}. Coletado em ${dataHora(d[4])}. Cópia guardada (SHA-256 ${String(d[5]).slice(0, 16)}…). `,
-      el("a", { href: d[2], target: "_blank", rel: "noopener", texto: "Ver na fonte" })));
-    $("fontes").append(el("details", { class: "caixa" }, el("summary", { texto: `PNCP — Portal Nacional de Contratações Públicas (${docs.length} consultas à API pública)` }),
+    const nomes = { pncp_editais: "busca de compras", pncp_contratos: "contratos do mês", pncp_resultados: "itens e ganhadores", pncp_compra: "dados da compra" };
+    const itens = docs.map((d) => el("li", {}, `${d[1]} (${nomes[d[0]] || d[0]}). Copiado em ${dataHora(d[4])}. Código da cópia: ${String(d[5]).slice(0, 16)}. `,
+      el("a", { href: d[2], target: "_blank", rel: "noopener", texto: "Ver o documento" })));
+    $("fontes").append(el("details", { class: "caixa" }, el("summary", { texto: `Site de compras do governo federal, PNCP (${docs.length})` }),
       el("ul", { class: "lista pequeno" }, ...itens)));
-    $("n-fontes").textContent += ` · PNCP: ${dataHora(LIC.coletado, true)}`;
+    $("n-fontes").textContent += ` Compras: ${soDia(LIC.coletado)}.`;
     // Lacuna calculada dos dados: licitações sem vencedor publicado em dados no PNCP
     const zerados = LIC.itens.filter((it) => it[6] === 0).length;
     if (zerados) {
-      $("lacunas").append(el("li", { texto: `Licitações e empresas: ${fmtQtd(zerados)} itens ganhos aparecem no PNCP com quantidade e valor zerados. Mostramos "R$ 0,00 (zerado no PNCP)", como publicado; o valor real pode estar só nos documentos da licitação.` }));
+      $("lacunas").append(el("li", { texto: `Compras com valor zero: ${fmtQtd(zerados)} itens foram publicados com valor zero no site do governo federal. Mostramos o zero e avisamos. O valor certo pode estar só no documento da compra.` }));
     }
     const comVencedor = new Set(LIC.itens.map((it) => it[0]));
     const sem = LIC.licitacoes.length - comVencedor.size;
     if (sem > 0) {
-      $("lacunas").append(el("li", { texto: `Licitações e empresas: ${fmtQtd(sem)} das ${fmtQtd(LIC.licitacoes.length)} licitações publicadas no PNCP não têm o vencedor em formato de dados ` +
-        "(muitos pregões de registro de preços aparecem como homologados, mas o resultado e a ata só estão nos PDFs). Nesses casos, o vencedor aparece como \"não disponível\"." }));
-      $("n-lacunas").textContent = `${$("lacunas").children.length} pontos — mostramos "não disponível", nunca estimamos.`;
+      $("lacunas").append(el("li", { texto: `Quem ganhou: em ${fmtQtd(sem)} das ${fmtQtd(LIC.licitacoes.length)} compras, não achamos o ganhador. Algumas ainda não terminaram. Em outras, o resultado pode estar só em um documento escaneado.` }));
+      $("n-lacunas").textContent = `${$("lacunas").children.length} coisas que ainda faltam. Nunca inventamos número.`;
     }
   }
   function selo(dif) {
@@ -1592,9 +1715,10 @@
     try {
       R = await carregar("dados-resumo");
     } catch (e) {
-      $("info-coleta").textContent = `Não foi possível carregar os dados (${e.message}).`;
+      $("info-coleta").textContent = `Não deu para abrir os dados. Tente de novo daqui a pouco. (${e.message})`;
       return;
     }
+    simplificarNomes();   // antes de qualquer desenho: nomes simples para secretarias, áreas e tipos
     const sel = $("filtro-orgao");
     const usadas = new Set(R.fichas.map((f) => f[2]));
     Object.entries(R.unidades).filter(([c]) => usadas.has(c)).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
@@ -1603,6 +1727,7 @@
     ligarEventos();
     lerFiltrosDaTela();
     desenharFixos();
+    desenharNovidades();
     desenhar();
     // Abre na folha de pagamento (primeira parte), ou na parte do endereço (…#gastos, …#licitacoes)
     mostrarPagina(paginaDoEndereco(location.hash) || "folha");
@@ -1610,11 +1735,11 @@
     const folhaPronta = carregar("dados-folha").then((f) => {
       F = f; prepararFolha(); desenharFolha();
     }).catch((e) => {
-      $("folha-status").textContent = `Não foi possível carregar a folha de pagamento (${e.message}).`;
+      $("folha-status").textContent = `Não deu para abrir os salários. Tente de novo daqui a pouco. (${e.message})`;
     });
     // Licitações (PNCP): também em paralelo
     const licPronta = carregar("dados-licitacoes").then((d) => { LIC = d; }).catch((e) => {
-      $("lic-info").textContent = `Não foi possível carregar as licitações (${e.message}).`;
+      $("lic-info").textContent = `Não deu para abrir as compras. Tente de novo daqui a pouco. (${e.message})`;
     });
     // Dados dos registros detalhados (maiores) carregam depois
     try {
@@ -1626,7 +1751,7 @@
       await folhaPronta;
       document.body.dataset.pronto = "1";
     } catch (e) {
-      $("tabela-info").textContent = `Não foi possível carregar os registros detalhados (${e.message}).`;
+      $("tabela-info").textContent = `Não deu para abrir a lista completa. Tente de novo daqui a pouco. (${e.message})`;
     }
   }
   iniciar();

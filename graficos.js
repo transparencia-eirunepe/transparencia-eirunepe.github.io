@@ -47,7 +47,7 @@ const Graficos = (() => {
   }
 
   function vazio(container, msg) {
-    container.replaceChildren(el("p", { class: "vazio", texto: msg || "Sem dados para o filtro escolhido." }));
+    container.replaceChildren(el("p", { class: "vazio", texto: msg || "Não há dados para essa escolha." }));
   }
   const pct = (v, total) => (total ? ((v / total) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "0") + "%";
 
